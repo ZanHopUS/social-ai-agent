@@ -194,6 +194,23 @@ public final class PostReviewPolicy {
     }
 
     /**
+     * Guards async AI rewrite / hook callbacks so results can only be written to an editable target channel.
+     */
+    public static boolean canApplyAsyncRewriteToChannel(Post post, SocialPlatform targetPlatform) {
+        return post != null && targetPlatform != null && !isChannelReadOnly(post, targetPlatform);
+    }
+
+    /**
+     * Returns true only when the async AI result's target channel is editable AND matches the currently visible tab.
+     */
+    public static boolean shouldBindAsyncRewriteToEditor(Post post,
+                                                         SocialPlatform targetPlatform,
+                                                         SocialPlatform currentActivePlatform) {
+        return canApplyAsyncRewriteToChannel(post, targetPlatform)
+                && targetPlatform == currentActivePlatform;
+    }
+
+    /**
      * Returns true when a saved post in Preview is eligible for deletion (DRAFT or FAILED).
      */
     public static boolean canDeletePost(Post post) {

@@ -105,11 +105,27 @@ public class InboxFragment extends Fragment {
         return !current.equals(baseline);
     }
 
+    public static boolean isDownwardDismissDrag(boolean sheetLocked,
+                                                float dragStartOffset,
+                                                float minSlideOffset,
+                                                float finalSlideOffset) {
+        if (!sheetLocked) {
+            return false;
+        }
+        float downwardTravel = dragStartOffset - minSlideOffset;
+        float netDownward = dragStartOffset - finalSlideOffset;
+        return downwardTravel >= 0.08f && netDownward >= 0.05f;
+    }
+
     private FragmentInboxBinding binding;
     private CommentAdapter adapter;
     private MockDataRepository repository;
     private SecurePreferenceManager prefManager;
     private AIAgentOrchestrator orchestrator;
+    @Nullable
+    private BottomSheetDialog activeReplyDialog;
+    @Nullable
+    private BottomSheetDialog activeDiscardConfirmDialog;
 
     private final List<CommentItem> cachedComments = new ArrayList<>();
     private final ExecutorService backgroundExecutor = Executors.newSingleThreadExecutor();
@@ -618,7 +634,9 @@ public class InboxFragment extends Fragment {
 
     private void openReplyBottomSheet(CommentItem item) {
         if (!isAdded()) return;
+        dismissActiveDialogs();
         BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
+        activeReplyDialog = dialog;
         DialogReplyCommentBinding dialogBinding = DialogReplyCommentBinding.inflate(getLayoutInflater());
         dialog.setContentView(dialogBinding.getRoot());
 
@@ -692,7 +710,13 @@ public class InboxFragment extends Fragment {
                         dialog.dismiss();
                     }
             );
-            confirmDialog.setOnDismissListener(d -> confirmDiscardShowing[0] = false);
+            activeDiscardConfirmDialog = confirmDialog;
+            confirmDialog.setOnDismissListener(d -> {
+                confirmDiscardShowing[0] = false;
+                if (activeDiscardConfirmDialog == confirmDialog) {
+                    activeDiscardConfirmDialog = null;
+                }
+            });
         };
 
         dialogBinding.etReplyInput.addTextChangedListener(new TextWatcher() {
@@ -708,10 +732,23 @@ public class InboxFragment extends Fragment {
             }
         });
 
-        dialog.getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), new OnBackPressedCallback(true) {
+        OnBackPressedCallback backCallback = new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
                 requestCloseReplySheet.run();
+            }
+        };
+        dialog.getOnBackPressedDispatcher().addCallback(dialog, backCallback);
+        dialog.setOnDismissListener(d -> {
+            backCallback.remove();
+            if (activeReplyDialog == dialog) {
+                activeReplyDialog = null;
+            }
+            if (activeDiscardConfirmDialog != null) {
+                if (activeDiscardConfirmDialog.isShowing()) {
+                    activeDiscardConfirmDialog.dismiss();
+                }
+                activeDiscardConfirmDialog = null;
             }
         });
         dialog.setOnKeyListener((d, keyCode, event) -> {
@@ -723,15 +760,25 @@ public class InboxFragment extends Fragment {
         });
         dialog.getBehavior().addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
             private boolean draggedWhileLocked = false;
+            private float lastSlideOffset = 0f;
+            private float dragStartOffset = 0f;
+            private float minSlideOffset = 0f;
 
             @Override
             public void onStateChanged(@NonNull View bottomSheet, int newState) {
                 if (isSheetLocked[0]) {
                     if (newState == BottomSheetBehavior.STATE_DRAGGING) {
                         draggedWhileLocked = true;
-                    } else if (draggedWhileLocked && newState == BottomSheetBehavior.STATE_SETTLING) {
+                        dragStartOffset = lastSlideOffset;
+                        minSlideOffset = lastSlideOffset;
+                    } else if (draggedWhileLocked
+                            && (newState == BottomSheetBehavior.STATE_SETTLING
+                            || newState == BottomSheetBehavior.STATE_COLLAPSED
+                            || newState == BottomSheetBehavior.STATE_EXPANDED)) {
                         draggedWhileLocked = false;
-                        requestCloseReplySheet.run();
+                        if (isDownwardDismissDrag(isSheetLocked[0], dragStartOffset, minSlideOffset, lastSlideOffset)) {
+                            requestCloseReplySheet.run();
+                        }
                     }
                 } else {
                     draggedWhileLocked = false;
@@ -739,7 +786,12 @@ public class InboxFragment extends Fragment {
             }
 
             @Override
-            public void onSlide(@NonNull View bottomSheet, float slideOffset) {}
+            public void onSlide(@NonNull View bottomSheet, float slideOffset) {
+                lastSlideOffset = slideOffset;
+                if (draggedWhileLocked) {
+                    minSlideOffset = Math.min(minSlideOffset, slideOffset);
+                }
+            }
         });
         dialog.setOnShowListener(d -> {
             View touchOutside = dialog.findViewById(com.google.android.material.R.id.touch_outside);
@@ -1017,8 +1069,24 @@ public class InboxFragment extends Fragment {
         });
     }
 
+    private void dismissActiveDialogs() {
+        if (activeDiscardConfirmDialog != null) {
+            if (activeDiscardConfirmDialog.isShowing()) {
+                activeDiscardConfirmDialog.dismiss();
+            }
+            activeDiscardConfirmDialog = null;
+        }
+        if (activeReplyDialog != null) {
+            if (activeReplyDialog.isShowing()) {
+                activeReplyDialog.dismiss();
+            }
+            activeReplyDialog = null;
+        }
+    }
+
     @Override
     public void onDestroyView() {
+        dismissActiveDialogs();
         if (orchestrator != null) {
             orchestrator.cancel();
         }

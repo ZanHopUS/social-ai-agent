@@ -375,7 +375,19 @@ public final class CommentSafetyPolicy {
                                                        String postContent,
                                                        String authorName,
                                                        String commentText) {
-        CommentAnalysis localFallback = analyzeCommentLocally(platform, postTitle, postContent, authorName, commentText);
+        return parseLlmAnalysisJson(null, rawResponse, platform, postTitle, postContent, authorName, commentText);
+    }
+
+    public static CommentAnalysis parseLlmAnalysisJson(Context context,
+                                                       String rawResponse,
+                                                       SocialPlatform platform,
+                                                       String postTitle,
+                                                       String postContent,
+                                                       String authorName,
+                                                       String commentText) {
+        CommentAnalysis localFallback = analyzeCommentLocally(
+                context, platform, postTitle, postContent, authorName, commentText
+        );
         if (rawResponse == null || rawResponse.trim().isEmpty()) {
             return localFallback;
         }
@@ -424,7 +436,7 @@ public final class CommentSafetyPolicy {
                     || hasPii
                     || confidence < MIN_AUTO_REPLY_CONFIDENCE;
 
-            String riskWarning = buildRiskWarning(category, hasPii, confidence, llmRiskWarning);
+            String riskWarning = buildRiskWarning(context, category, hasPii, confidence, llmRiskWarning);
             String finalReply = (llmReply != null && !llmReply.trim().isEmpty())
                     ? sanitizeSuggestedReply(llmReply, platform)
                     : localFallback.suggestedReply;
@@ -432,7 +444,7 @@ public final class CommentSafetyPolicy {
             if (CommentItem.CATEGORY_SPAM.equals(category)) {
                 finalReply = null;
             } else if (hasPii && (finalReply == null || finalReply.trim().isEmpty())) {
-                finalReply = buildPiiSafeDraft(authorName, platform);
+                finalReply = buildPiiSafeDraft(context, authorName, platform);
             }
 
             CommentItem probe = new CommentItem();
@@ -443,7 +455,7 @@ public final class CommentSafetyPolicy {
             probe.setNegativeFlagged(negativeFlagged);
             probe.setRiskWarning(riskWarning);
             probe.setContent(commentText);
-            AutoReplyDecision decision = evaluateAutoReply(probe);
+            AutoReplyDecision decision = evaluateAutoReply(context, probe);
 
             return new CommentAnalysis(
                     category,
@@ -598,7 +610,12 @@ public final class CommentSafetyPolicy {
                 && !lower.contains("zero waste")
                 && !lower.contains("reduce waste");
 
+        boolean hasBadComplaint = containsStandaloneWord(lower, "bad")
+                && !lower.contains("not bad")
+                && !lower.contains("badass");
+
         return hasWasteComplaint
+                || hasBadComplaint
                 || lower.contains("lừa đảo")
                 || lower.contains("nói suông")
                 || lower.contains("giống copy")
@@ -623,16 +640,29 @@ public final class CommentSafetyPolicy {
                 || lower.contains("đừng có nói")
                 || lower.contains("thanks for nothing")
                 || lower.contains("thank you for nothing")
+                || lower.contains("no thanks")
+                || lower.contains("no thank you")
                 || lower.contains("ripoff")
                 || lower.contains("rip-off")
                 || lower.contains("rip off")
                 || lower.contains("bullshit")
+                || lower.contains("not working")
                 || lower.contains("doesn't work")
                 || lower.contains("does not work")
                 || lower.contains("didn't work")
                 || lower.contains("did not work")
                 || lower.contains("stopped working")
                 || lower.contains("keeps crashing")
+                || lower.contains("keep crashing")
+                || lower.contains("keeps freezing")
+                || lower.contains("keeps failing")
+                || lower.contains("won't open")
+                || lower.contains("will not open")
+                || lower.contains("can't open")
+                || lower.contains("cannot open")
+                || lower.contains("won't load")
+                || lower.contains("doesn't load")
+                || lower.contains("does not load")
                 || lower.contains("full of bugs")
                 || lower.contains("false advertising")
                 || lower.contains("never again")
@@ -647,7 +677,19 @@ public final class CommentSafetyPolicy {
                 || containsStandaloneWord(lower, "scam")
                 || containsStandaloneWord(lower, "fraud")
                 || containsStandaloneWord(lower, "fake")
+                || containsStandaloneWord(lower, "worse")
                 || containsStandaloneWord(lower, "worst")
+                || containsStandaloneWord(lower, "crash")
+                || containsStandaloneWord(lower, "crashes")
+                || containsStandaloneWord(lower, "crashed")
+                || containsStandaloneWord(lower, "crashing")
+                || containsStandaloneWord(lower, "freeze")
+                || containsStandaloneWord(lower, "freezes")
+                || containsStandaloneWord(lower, "freezing")
+                || containsStandaloneWord(lower, "laggy")
+                || containsStandaloneWord(lower, "glitch")
+                || containsStandaloneWord(lower, "glitches")
+                || containsStandaloneWord(lower, "glitchy")
                 || containsStandaloneWord(lower, "terrible")
                 || containsStandaloneWord(lower, "awful")
                 || containsStandaloneWord(lower, "horrible")
@@ -736,7 +778,38 @@ public final class CommentSafetyPolicy {
                 || lower.contains("is there a free");
     }
 
+    private static boolean hasErrorOrBugReportTerms(String lower) {
+        return containsStandaloneWord(lower, "bug")
+                || containsStandaloneWord(lower, "bugs")
+                || containsStandaloneWord(lower, "error")
+                || containsStandaloneWord(lower, "errors")
+                || containsStandaloneWord(lower, "issue")
+                || containsStandaloneWord(lower, "issues")
+                || containsStandaloneWord(lower, "problem")
+                || containsStandaloneWord(lower, "problems")
+                || containsStandaloneWord(lower, "fail")
+                || containsStandaloneWord(lower, "fails")
+                || containsStandaloneWord(lower, "failed")
+                || containsStandaloneWord(lower, "failing")
+                || containsStandaloneWord(lower, "crash")
+                || containsStandaloneWord(lower, "crashes")
+                || containsStandaloneWord(lower, "crashed")
+                || containsStandaloneWord(lower, "crashing")
+                || lower.contains("not working")
+                || lower.contains("doesn't work")
+                || lower.contains("does not work")
+                || lower.contains("bị lỗi")
+                || lower.contains("báo lỗi")
+                || lower.contains("bị văng")
+                || lower.contains("bị treo")
+                || lower.contains("không mở được")
+                || lower.contains("không dùng được");
+    }
+
     private static boolean isFaqQuestion(String lower) {
+        if (hasErrorOrBugReportTerms(lower)) {
+            return false;
+        }
         return lower.contains("api key")
                 || lower.contains("byok")
                 || lower.contains("gemini")
@@ -745,7 +818,15 @@ public final class CommentSafetyPolicy {
                 || lower.contains("dùng thử")
                 || lower.contains("demo")
                 || lower.contains("hỗ trợ")
-                || lower.contains("support")
+                || lower.contains("does it support")
+                || lower.contains("does the app support")
+                || lower.contains("does this support")
+                || lower.contains("support free")
+                || lower.contains("support api")
+                || lower.contains("support gemini")
+                || lower.contains("support threads")
+                || lower.contains("support facebook")
+                || lower.contains("support android")
                 || lower.contains("cài đặt")
                 || lower.contains("tải ở đâu")
                 || lower.contains("link tải")

@@ -416,4 +416,35 @@ public class PostReviewPolicyTest {
         pendingQueue.setTargetThreads(true);
         assertFalse(PostReviewPolicy.canDeletePost(pendingQueue));
     }
+
+    @Test
+    public void asyncRewriteTabGuard_preventsMutatingReadOnlyChannelAfterTabSwitch() {
+        Post partialFailed = new Post();
+        partialFailed.setId(55L);
+        partialFailed.setTargetFacebook(true);
+        partialFailed.setTargetThreads(true);
+        partialFailed.setPublishedFacebook(true);
+        partialFailed.setFbChannelStatus(Post.STATUS_PUBLISHED);
+        partialFailed.setPublishedThreads(false);
+        partialFailed.setThreadsChannelStatus(Post.STATUS_FAILED);
+        partialFailed.setStatus(Post.STATUS_FAILED);
+
+        // Threads is editable; Facebook is read-only
+        assertTrue(PostReviewPolicy.canApplyAsyncRewriteToChannel(partialFailed, SocialPlatform.THREADS));
+        assertFalse(PostReviewPolicy.canApplyAsyncRewriteToChannel(partialFailed, SocialPlatform.FACEBOOK));
+
+        // While user stays on Threads tab, editor UI should bind the Threads rewrite result
+        assertTrue(PostReviewPolicy.shouldBindAsyncRewriteToEditor(
+                partialFailed, SocialPlatform.THREADS, SocialPlatform.THREADS
+        ));
+
+        // If user switched to Read-Only Facebook tab while Threads AI request was in flight,
+        // result can still save to Threads model but MUST NOT bind to Facebook editor / show Hook/Undo on Facebook tab
+        assertFalse(PostReviewPolicy.shouldBindAsyncRewriteToEditor(
+                partialFailed, SocialPlatform.THREADS, SocialPlatform.FACEBOOK
+        ));
+        assertFalse(PostReviewPolicy.shouldBindAsyncRewriteToEditor(
+                partialFailed, SocialPlatform.FACEBOOK, SocialPlatform.FACEBOOK
+        ));
+    }
 }

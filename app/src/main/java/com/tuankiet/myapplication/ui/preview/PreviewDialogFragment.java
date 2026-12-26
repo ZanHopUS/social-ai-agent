@@ -634,12 +634,13 @@ public class PreviewDialogFragment extends DialogFragment {
         });
 
         binding.btnUndoRewrite.setOnClickListener(v -> {
-            if (previousTextBeforeRewrite != null && binding != null) {
+            if (previousTextBeforeRewrite != null && binding != null
+                    && !isChannelReadOnly(workingPost, activePlatform)) {
                 binding.etPostContent.setText(previousTextBeforeRewrite);
                 if (binding.etPostContent.getText() != null) {
                     binding.etPostContent.setSelection(binding.etPostContent.getText().length());
                 }
-                saveTextToPlatform(previousTextBeforeRewrite);
+                saveTextToPlatform(activePlatform, previousTextBeforeRewrite);
                 updateCharCounterAndSafety(previousTextBeforeRewrite);
                 previousTextBeforeRewrite = null;
                 binding.btnUndoRewrite.setVisibility(View.GONE);
@@ -652,6 +653,7 @@ public class PreviewDialogFragment extends DialogFragment {
     private void triggerThreeHookOptions() {
         if (binding == null || isAiRewriteBusy || isChannelReadOnly(workingPost, activePlatform)) return;
 
+        final SocialPlatform targetPlatform = activePlatform;
         final String currentText = binding.etPostContent.getText() != null
                 ? binding.etPostContent.getText().toString()
                 : "";
@@ -666,7 +668,7 @@ public class PreviewDialogFragment extends DialogFragment {
         orchestrator.generateHookOptions(
                 currentText,
                 workingPost != null ? workingPost.getTopic() : "",
-                activePlatform,
+                targetPlatform,
                 workingPost != null ? workingPost.getLanguage() : getString(R.string.lang_vi),
                 new AIAgentOrchestrator.HookOptionsCallback() {
                     @Override
@@ -675,11 +677,15 @@ public class PreviewDialogFragment extends DialogFragment {
                                           String providerName) {
                         if (!isAdded() || binding == null) return;
                         setRewriteLoadingState(false, null);
+                        if (!PostReviewPolicy.shouldBindAsyncRewriteToEditor(workingPost, targetPlatform, activePlatform)) {
+                            return;
+                        }
                         if (options == null || options.size() < 3) {
                             Toast.makeText(getContext(), getString(R.string.f4_hook_options_incomplete), Toast.LENGTH_SHORT).show();
                             return;
                         }
-                        bindHookOptionCards(options, usedRealLlm, providerName);
+                        baseContentForHookOptions = currentText;
+                        bindHookOptionCards(targetPlatform, options, usedRealLlm, providerName);
                     }
 
                     @Override
@@ -692,10 +698,14 @@ public class PreviewDialogFragment extends DialogFragment {
         );
     }
 
-    private void bindHookOptionCards(java.util.List<PostReviewPolicy.HookOption> options,
+    private void bindHookOptionCards(SocialPlatform targetPlatform,
+                                     java.util.List<PostReviewPolicy.HookOption> options,
                                      boolean usedRealLlm,
                                      String providerName) {
-        if (binding == null || !isAdded() || options == null || options.size() < 3) return;
+        if (binding == null || !isAdded() || options == null || options.size() < 3
+                || !PostReviewPolicy.shouldBindAsyncRewriteToEditor(workingPost, targetPlatform, activePlatform)) {
+            return;
+        }
 
         final PostReviewPolicy.HookOption optShock = options.get(0);
         final PostReviewPolicy.HookOption optQuestion = options.get(1);
@@ -707,9 +717,9 @@ public class PreviewDialogFragment extends DialogFragment {
         highlightSelectedHookCard(-1);
         binding.layoutHookOptionsPanel.setVisibility(View.VISIBLE);
 
-        binding.cardHookOptionShock.setOnClickListener(v -> applySelectedHookOption(0, optShock));
-        binding.cardHookOptionQuestion.setOnClickListener(v -> applySelectedHookOption(1, optQuestion));
-        binding.cardHookOptionData.setOnClickListener(v -> applySelectedHookOption(2, optData));
+        binding.cardHookOptionShock.setOnClickListener(v -> applySelectedHookOption(targetPlatform, 0, optShock));
+        binding.cardHookOptionQuestion.setOnClickListener(v -> applySelectedHookOption(targetPlatform, 1, optQuestion));
+        binding.cardHookOptionData.setOnClickListener(v -> applySelectedHookOption(targetPlatform, 2, optData));
 
         String sourceHint = usedRealLlm
                 ? getString(R.string.f4_hook_generated_provider, providerName)
@@ -717,8 +727,11 @@ public class PreviewDialogFragment extends DialogFragment {
         Toast.makeText(getContext(), sourceHint, Toast.LENGTH_SHORT).show();
     }
 
-    private void applySelectedHookOption(int index, PostReviewPolicy.HookOption option) {
-        if (binding == null || !isAdded() || option == null) return;
+    private void applySelectedHookOption(SocialPlatform targetPlatform, int index, PostReviewPolicy.HookOption option) {
+        if (binding == null || !isAdded() || option == null
+                || !PostReviewPolicy.shouldBindAsyncRewriteToEditor(workingPost, targetPlatform, activePlatform)) {
+            return;
+        }
         String currentEditorText = binding.etPostContent.getText() != null
                 ? binding.etPostContent.getText().toString()
                 : "";
@@ -728,13 +741,16 @@ public class PreviewDialogFragment extends DialogFragment {
         binding.btnUndoRewrite.setVisibility(View.VISIBLE);
 
         String baseSource = baseContentForHookOptions != null ? baseContentForHookOptions : currentEditorText;
-        String updated = PostReviewPolicy.applyHookToPost(baseSource, option.hookText, activePlatform);
+        String updated = PostReviewPolicy.applyHookToPost(baseSource, option.hookText, targetPlatform);
 
+        isSyncingText = true;
         binding.etPostContent.setText(updated);
         if (binding.etPostContent.getText() != null) {
             binding.etPostContent.setSelection(binding.etPostContent.getText().length());
         }
-        saveTextToPlatform(updated);
+        isSyncingText = false;
+        saveTextToPlatform(targetPlatform, updated);
+        workingPost.setUserApproved(false);
         updateCharCounterAndSafety(updated);
         highlightSelectedHookCard(index);
 
@@ -765,6 +781,7 @@ public class PreviewDialogFragment extends DialogFragment {
     private void triggerRealAiRewrite(String instructionType) {
         if (binding == null || isAiRewriteBusy || isChannelReadOnly(workingPost, activePlatform)) return;
 
+        final SocialPlatform targetPlatform = activePlatform;
         String fullText = binding.etPostContent.getText() != null
                 ? binding.etPostContent.getText().toString()
                 : "";
@@ -793,7 +810,7 @@ public class PreviewDialogFragment extends DialogFragment {
                 fullText,
                 selectedSection,
                 instructionType,
-                activePlatform,
+                targetPlatform,
                 workingPost != null ? workingPost.getLanguage() : getString(R.string.lang_vi),
                 new AIAgentOrchestrator.RewriteCallback() {
                     @Override
@@ -805,20 +822,29 @@ public class PreviewDialogFragment extends DialogFragment {
                     public void onSuccessWithMeta(String rewrittenText, boolean usedRealLlm, String providerName) {
                         if (!isAdded() || binding == null) return;
                         setRewriteLoadingState(false, null);
-
-                        previousTextBeforeRewrite = fullText;
-                        binding.btnUndoRewrite.setVisibility(View.VISIBLE);
+                        if (!PostReviewPolicy.canApplyAsyncRewriteToChannel(workingPost, targetPlatform)) {
+                            return;
+                        }
 
                         String finalUpdated = hasPartialSelection
                                 ? PostReviewPolicy.applySectionReplacement(fullText, selStart, selEnd, rewrittenText)
                                 : rewrittenText;
 
-                        binding.etPostContent.setText(finalUpdated);
-                        if (binding.etPostContent.getText() != null) {
-                            binding.etPostContent.setSelection(binding.etPostContent.getText().length());
+                        saveTextToPlatform(targetPlatform, finalUpdated);
+                        workingPost.setUserApproved(false);
+
+                        if (PostReviewPolicy.shouldBindAsyncRewriteToEditor(workingPost, targetPlatform, activePlatform)) {
+                            previousTextBeforeRewrite = fullText;
+                            binding.btnUndoRewrite.setVisibility(View.VISIBLE);
+
+                            isSyncingText = true;
+                            binding.etPostContent.setText(finalUpdated);
+                            if (binding.etPostContent.getText() != null) {
+                                binding.etPostContent.setSelection(binding.etPostContent.getText().length());
+                            }
+                            isSyncingText = false;
+                            updateCharCounterAndSafety(finalUpdated);
                         }
-                        saveTextToPlatform(finalUpdated);
-                        updateCharCounterAndSafety(finalUpdated);
 
                         String sourceNote = usedRealLlm
                                 ? "✨ " + providerName + getString(com.tuankiet.myapplication.R.string.message_applied) + actionName + "\"!"
@@ -846,7 +872,7 @@ public class PreviewDialogFragment extends DialogFragment {
         binding.btnShorten.setEnabled(!loading);
         binding.btnFormal.setEnabled(!loading);
         binding.btnChangeHook.setEnabled(!loading);
-        binding.btnSave.setEnabled(!loading && !isImageBusy);
+        updateActionButtonsForActiveTab();
     }
 
     // Luồng nút "Sinh lại ảnh" trong màn hình Preview
@@ -907,8 +933,8 @@ public class PreviewDialogFragment extends DialogFragment {
         binding.overlayPreviewImageLoading.setVisibility(loading ? View.VISIBLE : View.GONE);
         binding.btnRegenerateImage.setEnabled(!loading);
         binding.btnRegenerateImage.setText(loading ? getString(com.tuankiet.myapplication.R.string.message_generating) : getString(com.tuankiet.myapplication.R.string.ui_generate_image_again));
-        binding.btnSave.setEnabled(!loading && !isAiRewriteBusy);
-        WebImageChoices.setEnabled(binding.webImageChoices, !loading);
+        updateActionButtonsForActiveTab();
+        WebImageChoices.setEnabled(binding.webImageChoices, !loading && !isChannelReadOnly(workingPost, activePlatform));
     }
 
     private void persistWorkingChangesOnClose() {
@@ -1098,8 +1124,12 @@ public class PreviewDialogFragment extends DialogFragment {
     }
 
     private void saveTextToPlatform(String text) {
-        if (workingPost == null) return;
-        if (activePlatform == SocialPlatform.THREADS) {
+        saveTextToPlatform(activePlatform, text);
+    }
+
+    private void saveTextToPlatform(SocialPlatform platform, String text) {
+        if (workingPost == null || platform == null || isChannelReadOnly(workingPost, platform)) return;
+        if (platform == SocialPlatform.THREADS) {
             workingPost.setContentThreads(text);
         } else {
             workingPost.setContentFacebook(text);

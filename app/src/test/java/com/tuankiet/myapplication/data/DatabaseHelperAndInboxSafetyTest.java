@@ -158,4 +158,21 @@ public class DatabaseHelperAndInboxSafetyTest {
         // User modified auto-prefilled suggestion -> unsaved draft!
         assertTrue(InboxFragment.hasUnsavedReplyDraft(true, "Cảm ơn bạn!", "Cảm ơn bạn Minh rất nhiều!"));
     }
+
+    @Test
+    public void isDownwardDismissDrag_ignoresUpwardExpandAndScrollJitter() {
+        // Unlocked sheet should never trigger discard guard
+        assertFalse(InboxFragment.isDownwardDismissDrag(false, 1.0f, 0.2f, 0.2f));
+        // Dragging UP to expand reply bottom sheet must NOT trigger discard prompt
+        assertFalse(InboxFragment.isDownwardDismissDrag(true, 0.0f, 0.0f, 0.85f));
+        assertFalse(InboxFragment.isDownwardDismissDrag(true, 0.2f, 0.2f, 1.0f));
+        // Minor scroll/touch jitter while interacting with NestedScrollView must NOT trigger discard prompt
+        assertFalse(InboxFragment.isDownwardDismissDrag(true, 1.0f, 0.97f, 0.99f));
+        // User started dragging down then pulled back up -> do NOT trigger discard prompt
+        assertFalse(InboxFragment.isDownwardDismissDrag(true, 1.0f, 0.80f, 0.98f));
+
+        // Intentional downward drag while locked -> trigger confirm discard prompt
+        assertTrue(InboxFragment.isDownwardDismissDrag(true, 1.0f, 0.72f, 0.75f));
+        assertTrue(InboxFragment.isDownwardDismissDrag(true, 0.5f, 0.20f, 0.25f));
+    }
 }

@@ -704,7 +704,7 @@
     <string name="f4_tab_threads_limit">Threads (≤ 500)</string>
     <string name="f4_author_threads_format">%1$s (Threads)</string>
     <string name="f4_author_fb_format">%1$s (Facebook Page)</string>
-    <string name="f4_default_threads_author">@threads_channel (Threads)</string>
+    <string name="f4_default_threads_author">\@threads_channel (Threads)</string>
     <string name="f4_channel_status_format">%1$s • %2$s</string>
     <string name="f4_status_failed_channel">Đăng thất bại • %1$s</string>
     <string name="f4_btn_approve_and_retry">Duyệt &amp; Đăng lại</string>
@@ -781,15 +781,15 @@
     <string name="f6_reply_praise_fb">Dạ cảm ơn %1$s đã dành lời khen và quan tâm đến bài viết \"%2$s\"! Đây là động lực lớn để đội ngũ tiếp tục ra mắt thêm nhiều nội dung chất lượng hơn nữa ạ ✨</string>
     <string name="f6_demo_author_praise">Phan Thanh Tùng</string>
     <string name="f6_demo_comment_praise">Bài viết rất thiết thực và hữu ích cho team Marketing, cảm ơn kênh nhiều nhé!</string>
-    <string name="f6_demo_author_faq">@hoanglan.dev</string>
+    <string name="f6_demo_author_faq">\@hoanglan.dev</string>
     <string name="f6_demo_comment_faq">App có hỗ trợ dùng thử miễn phí và nhập Gemini API Key cá nhân không bạn?</string>
     <string name="f6_demo_author_suggestion">Vũ Minh Đức</string>
     <string name="f6_demo_comment_suggestion">Nội dung khá ổn, góp ý thêm là bạn nên bổ sung ví dụ thực tế khi chạy nền với WorkManager nhé!</string>
-    <string name="f6_demo_author_negative">@hoanghai.critique</string>
+    <string name="f6_demo_author_negative">\@hoanghai.critique</string>
     <string name="f6_demo_comment_negative">Bài viết này nhìn giống bot tự sinh quá, rất tệ và thiếu cảm xúc thực tế!</string>
     <string name="f6_demo_author_pii">Ngọc Mai</string>
     <string name="f6_demo_comment_pii">Mình cần tư vấn gói triển khai riêng, liên hệ giúp mình qua số 0987654321 hoặc mai.le@company.vn nhé!</string>
-    <string name="f6_demo_author_spam">@promo_fast99</string>
+    <string name="f6_demo_author_spam">\@promo_fast99</string>
     <string name="f6_demo_comment_spam" formatted="false">Bấm vào link bit.ly/spam-promo nhận ngay khóa học làm giàu cấp tốc miễn phí 100%!</string>
 
     <!-- F1/F5 -->
