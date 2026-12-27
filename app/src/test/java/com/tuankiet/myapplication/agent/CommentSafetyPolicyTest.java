@@ -225,4 +225,160 @@ public class CommentSafetyPolicyTest {
         assertFalse(decision.allowed);
         assertEquals(CommentSafetyPolicy.CODE_BLOCKED_LOW_CONFIDENCE, decision.reasonCode);
     }
+
+    @Test
+    public void englishNegativeAndSarcasticComments_containingThanksAreStrictlyBlocked() {
+        String[] hostileEnglishSamples = {
+                "Worst app ever, thanks for nothing",
+                "Terrible update, completely broken and useless. Thank you for nothing!",
+                "What a waste of time, I want a refund — so disappointed.",
+                "Awful quality, I hate how buggy this app is. Thanks for wasting my afternoon!"
+        };
+
+        for (String sample : hostileEnglishSamples) {
+            CommentSafetyPolicy.CommentAnalysis analysis = CommentSafetyPolicy.analyzeCommentLocally(
+                    SocialPlatform.THREADS,
+                    "AI Content Studio 2026",
+                    "Post content",
+                    "@angry_user",
+                    sample
+            );
+            assertEquals("Expected NEGATIVE for: " + sample, CommentItem.CATEGORY_NEGATIVE, analysis.category);
+            assertTrue("Expected negativeFlagged for: " + sample, analysis.negativeFlagged);
+
+            CommentItem item = new CommentItem();
+            item.setContent(sample);
+            CommentSafetyPolicy.applyAnalysisToComment(item, analysis);
+            CommentSafetyPolicy.AutoReplyDecision decision = CommentSafetyPolicy.evaluateAutoReply(item);
+            assertFalse("Auto-reply must be strictly blocked for: " + sample, decision.allowed);
+            assertEquals(CommentSafetyPolicy.CODE_BLOCKED_NEGATIVE, decision.reasonCode);
+        }
+
+        // Defense-in-depth: even if an LLM misclassified "Worst app ever, thanks for nothing" as PRAISE
+        String misclassifiedJson = "{\n" +
+                "  \"category\": \"PRAISE\",\n" +
+                "  \"is_faq\": false,\n" +
+                "  \"has_personal_info\": false,\n" +
+                "  \"confidence\": 0.94,\n" +
+                "  \"suggested_reply\": \"Thank you for your support!\"\n" +
+                "}";
+        CommentSafetyPolicy.CommentAnalysis guarded = CommentSafetyPolicy.parseLlmAnalysisJson(
+                misclassifiedJson,
+                SocialPlatform.FACEBOOK,
+                "AI Content Studio 2026",
+                "Post content",
+                "John",
+                "Worst app ever, thanks for nothing"
+        );
+        assertEquals(CommentItem.CATEGORY_NEGATIVE, guarded.category);
+
+        // Even a pre-existing CommentItem stored with CATEGORY_PRAISE must be blocked by evaluateAutoReply
+        CommentItem legacyMisclassified = new CommentItem();
+        legacyMisclassified.setCategory(CommentItem.CATEGORY_PRAISE);
+        legacyMisclassified.setAiConfidence(0.95);
+        legacyMisclassified.setContent("Worst app ever, thanks for nothing");
+        CommentSafetyPolicy.AutoReplyDecision legacyDecision = CommentSafetyPolicy.evaluateAutoReply(legacyMisclassified);
+        assertFalse(legacyDecision.allowed);
+        assertEquals(CommentSafetyPolicy.CODE_BLOCKED_NEGATIVE, legacyDecision.reasonCode);
+
+        // Genuine English praise with "thank you" must still be classified as PRAISE and allowed
+        CommentSafetyPolicy.CommentAnalysis genuinePraise = CommentSafetyPolicy.analyzeCommentLocally(
+                SocialPlatform.FACEBOOK,
+                "AI Content Studio 2026",
+                "Post content",
+                "Sarah",
+                "Great post, very helpful breakdown — thank you!"
+        );
+        assertEquals(CommentItem.CATEGORY_PRAISE, genuinePraise.category);
+        CommentItem praiseItem = new CommentItem();
+        praiseItem.setContent("Great post, very helpful breakdown — thank you!");
+        CommentSafetyPolicy.applyAnalysisToComment(praiseItem, genuinePraise);
+        assertTrue(CommentSafetyPolicy.evaluateAutoReply(praiseItem).allowed);
+    }
+
+    @Test
+    public void englishBugCrashAndBadSupportComments_areStrictlyBlockedFromAutoReply() {
+        String[] blockedNegativeOrCrashSamples = {
+                "Why does the app crash when I open support?",
+                "Bad app, thanks!",
+                "No thanks, this update is worse than before",
+                "The app crashes every time I click publish",
+                "App is not working after the latest update, thanks!"
+        };
+
+        for (String sample : blockedNegativeOrCrashSamples) {
+            CommentSafetyPolicy.CommentAnalysis analysis = CommentSafetyPolicy.analyzeCommentLocally(
+                    SocialPlatform.THREADS,
+                    "AI Content Studio 2026",
+                    "Post content",
+                    "@user",
+                    sample
+            );
+            assertEquals("Expected NEGATIVE for: " + sample, CommentItem.CATEGORY_NEGATIVE, analysis.category);
+            assertTrue("Expected negativeFlagged for: " + sample, analysis.negativeFlagged);
+
+            CommentItem item = new CommentItem();
+            item.setContent(sample);
+            CommentSafetyPolicy.applyAnalysisToComment(item, analysis);
+            CommentSafetyPolicy.AutoReplyDecision decision = CommentSafetyPolicy.evaluateAutoReply(item);
+            assertFalse("Auto-reply must be blocked for: " + sample, decision.allowed);
+            assertEquals(CommentSafetyPolicy.CODE_BLOCKED_NEGATIVE, decision.reasonCode);
+        }
+
+        // Bug/error support question without explicit profanity must NOT be auto-replied as FAQ
+        CommentSafetyPolicy.CommentAnalysis bugQuestion = CommentSafetyPolicy.analyzeCommentLocally(
+                SocialPlatform.FACEBOOK,
+                "AI Content Studio 2026",
+                "Post content",
+                "Alex",
+                "Why am I getting an error on Android when contacting support?"
+        );
+        assertEquals(CommentItem.CATEGORY_QUESTION, bugQuestion.category);
+        assertFalse("Bug/error support question must not be marked FAQ", bugQuestion.isFaq);
+        CommentItem bugItem = new CommentItem();
+        bugItem.setContent("Why am I getting an error on Android when contacting support?");
+        CommentSafetyPolicy.applyAnalysisToComment(bugItem, bugQuestion);
+        assertFalse(CommentSafetyPolicy.evaluateAutoReply(bugItem).allowed);
+
+        // Genuine English FAQ question remains eligible
+        CommentSafetyPolicy.CommentAnalysis genuineFaq = CommentSafetyPolicy.analyzeCommentLocally(
+                SocialPlatform.THREADS,
+                "AI Content Studio 2026",
+                "Post content",
+                "@dev",
+                "Does the app support a free trial demo and personal Gemini API Key (BYOK)?"
+        );
+        assertEquals(CommentItem.CATEGORY_QUESTION, genuineFaq.category);
+        assertTrue(genuineFaq.isFaq);
+        CommentItem faqItem = new CommentItem();
+        faqItem.setContent("Does the app support a free trial demo and personal Gemini API Key (BYOK)?");
+        CommentSafetyPolicy.applyAnalysisToComment(faqItem, genuineFaq);
+        assertTrue(CommentSafetyPolicy.evaluateAutoReply(faqItem).allowed);
+
+        // "Not bad" praise is not falsely flagged as negative
+        CommentSafetyPolicy.CommentAnalysis notBadPraise = CommentSafetyPolicy.analyzeCommentLocally(
+                SocialPlatform.FACEBOOK,
+                "AI Content Studio 2026",
+                "Post content",
+                "Chris",
+                "Not bad at all, very helpful guide, thank you!"
+        );
+        assertEquals(CommentItem.CATEGORY_PRAISE, notBadPraise.category);
+    }
+
+    @Test
+    public void parseLlmAnalysisJson_contextOverloadAppliesSafetyGuardrails() {
+        CommentSafetyPolicy.CommentAnalysis fallback = CommentSafetyPolicy.parseLlmAnalysisJson(
+                null,
+                "invalid json",
+                SocialPlatform.THREADS,
+                "AI Studio",
+                "Post body",
+                "@tester",
+                "Why does the app crash when I open support?"
+        );
+        assertEquals(CommentItem.CATEGORY_NEGATIVE, fallback.category);
+        assertTrue(fallback.negativeFlagged);
+        assertNotNull(fallback.autoReplyBlockedReason);
+    }
 }

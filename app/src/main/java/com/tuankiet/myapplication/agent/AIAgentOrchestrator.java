@@ -1648,6 +1648,24 @@ public class AIAgentOrchestrator {
             "CHỈ trả về duy nhất 1 JSON object hợp lệ với cấu trúc:\n" +
             "{\"category\":\"QUESTION|PRAISE|SUGGESTION|NEGATIVE|SPAM\",\"is_faq\":false,\"has_personal_info\":false,\"confidence\":0.92,\"risk_warning\":null,\"suggested_reply\":\"...\"}";
 
+    private static Context resolveLocalizedContext(Context base) {
+        if (base == null) {
+            return null;
+        }
+        try {
+            androidx.core.os.LocaleListCompat appLocales =
+                    androidx.appcompat.app.AppCompatDelegate.getApplicationLocales();
+            if (!appLocales.isEmpty() && appLocales.get(0) != null) {
+                android.content.res.Configuration config =
+                        new android.content.res.Configuration(base.getResources().getConfiguration());
+                config.setLocale(appLocales.get(0));
+                return base.createConfigurationContext(config);
+            }
+        } catch (Throwable ignored) {
+        }
+        return base;
+    }
+
     public CommentSafetyPolicy.CommentAnalysis analyzeCommentSync(SocialPlatform platform,
                                                                   String postTitle,
                                                                   String postContent,
@@ -1655,8 +1673,9 @@ public class AIAgentOrchestrator {
                                                                   String commentText) {
         String safeTitle = postTitle != null ? postTitle : "";
         String safePostContent = postContent != null ? postContent : "";
-        if (safePostContent.trim().isEmpty() && !safeTitle.trim().isEmpty()) {
-            String fromDb = DatabaseHelper.getInstance(context).findPostContentByTitle(safeTitle);
+        Context localizedContext = resolveLocalizedContext(context);
+        if (safePostContent.trim().isEmpty() && !safeTitle.trim().isEmpty() && context != null) {
+            String fromDb = DatabaseHelper.getInstance(context).findPostContentByTitle(safeTitle, platform);
             if (fromDb != null) {
                 safePostContent = fromDb;
             }
@@ -1688,7 +1707,7 @@ public class AIAgentOrchestrator {
                 String modelUsed = !response.modelUsed.isEmpty() ? response.modelUsed : config.getCommentClassificationModel();
                 double cost = estimateCostUsd(config.getProvider(),modelUsed, response.inputTokens, response.outputTokens, tokens);
                 CommentSafetyPolicy.CommentAnalysis parsed = CommentSafetyPolicy.parseLlmAnalysisJson(
-                        response.text, platform, safeTitle, clippedContext, authorName, commentText
+                        localizedContext, response.text, platform, safeTitle, clippedContext, authorName, commentText
                 );
                 logStepWithDuration(
                         "Comment AI Classifier & Reply",
@@ -1718,7 +1737,7 @@ public class AIAgentOrchestrator {
         }
 
         return CommentSafetyPolicy.analyzeCommentLocally(
-                platform, safeTitle, clippedContext, authorName, commentText
+                localizedContext, platform, safeTitle, clippedContext, authorName, commentText
         );
     }
 

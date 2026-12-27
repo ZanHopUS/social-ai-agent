@@ -95,4 +95,69 @@ public class DatabaseHelperPostQueueTest {
         assertTrue(updated.isPublishedThreads());
         assertEquals(2, updated.getRetryCount());
     }
+
+    @Test
+    public void testDeletePostAndFindThreadsContentByTitle() {
+        String topic = "Threads Context & Delete Draft " + UUID.randomUUID();
+        Post draft = new Post();
+        draft.setTopic(topic);
+        draft.setStatus(Post.STATUS_DRAFT);
+        draft.setTargetFacebook(false);
+        draft.setTargetThreads(true);
+        draft.setContentFacebook("");
+        draft.setContentThreads("Nội dung bài đăng chỉ dành riêng cho Threads <= 500 ký tự.");
+
+        long postId = dbHelper.insertPost(draft);
+        assertTrue(postId > 0);
+
+        String resolvedThreadsContent = dbHelper.findPostContentByTitle(topic);
+        assertEquals("Nội dung bài đăng chỉ dành riêng cho Threads <= 500 ký tự.", resolvedThreadsContent);
+
+        assertTrue(dbHelper.deletePost(String.valueOf(postId)));
+        org.junit.Assert.assertNull(dbHelper.getPostById(postId));
+        org.junit.Assert.assertFalse(dbHelper.deletePost(String.valueOf(postId)));
+    }
+
+    @Test
+    public void testParseLlmAnalysisJson_respectsEnglishLocalizedContext() {
+        android.content.res.Configuration enConfig =
+                new android.content.res.Configuration(context.getResources().getConfiguration());
+        enConfig.setLocale(java.util.Locale.ENGLISH);
+        Context enContext = context.createConfigurationContext(enConfig);
+
+        // Fallback when rawResponse is null/invalid must produce English suggestedReply, not Vietnamese
+        com.tuankiet.myapplication.agent.CommentSafetyPolicy.CommentAnalysis praise =
+                com.tuankiet.myapplication.agent.CommentSafetyPolicy.parseLlmAnalysisJson(
+                        enContext,
+                        null,
+                        com.tuankiet.myapplication.model.SocialPlatform.FACEBOOK,
+                        "AI Trends 2026",
+                        "Post content",
+                        "Sarah",
+                        "Very helpful post, thank you!"
+                );
+        assertNotNull(praise.suggestedReply);
+        assertTrue("Expected English reply, got: " + praise.suggestedReply,
+                praise.suggestedReply.contains("Thank you"));
+
+        // PII guardrail with missing LLM reply must produce English PII-safe draft & English warning
+        String llmNoReply = "{\"category\":\"PRAISE\",\"is_faq\":false,\"has_personal_info\":false,\"confidence\":0.95,\"suggested_reply\":null}";
+        com.tuankiet.myapplication.agent.CommentSafetyPolicy.CommentAnalysis piiGuarded =
+                com.tuankiet.myapplication.agent.CommentSafetyPolicy.parseLlmAnalysisJson(
+                        enContext,
+                        llmNoReply,
+                        com.tuankiet.myapplication.model.SocialPlatform.THREADS,
+                        "AI Trends 2026",
+                        "Post content",
+                        "@alex",
+                        "Great post, contact me at alex@example.com!"
+                );
+        assertTrue(piiGuarded.hasPersonalInfo);
+        assertNotNull(piiGuarded.suggestedReply);
+        assertTrue("Expected English PII-safe draft, got: " + piiGuarded.suggestedReply,
+                piiGuarded.suggestedReply.contains("direct message"));
+        assertNotNull(piiGuarded.riskWarning);
+        assertTrue("Expected English risk warning, got: " + piiGuarded.riskWarning,
+                piiGuarded.riskWarning.contains("PRIVACY WARNING"));
+    }
 }
