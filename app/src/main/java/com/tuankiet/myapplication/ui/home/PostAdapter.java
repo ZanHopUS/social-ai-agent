@@ -31,6 +31,8 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.PostViewHolder
     private final List<Post> posts = new ArrayList<>();
     private final Map<Long, List<com.tuankiet.myapplication.data.DatabaseHelper.ChannelMetricSnapshot>> metricsByPostId = new HashMap<>();
     private OnPostClickListener listener;
+    private Runnable onDraftDeleted;
+    public void setOnDraftDeleted(Runnable callback) { onDraftDeleted = callback; }
 
     public void setPosts(List<Post> newPosts) {
         setPosts(newPosts, null);
@@ -80,6 +82,30 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.PostViewHolder
         }
 
         void bind(Post post) {
+            boolean draft = Post.STATUS_DRAFT.equals(post.getStatus()) &&
+                    !post.isPublishedFacebook() && !post.isPublishedThreads() && !post.isPublishedLinkedIn();
+            binding.btnDraftMenu.setVisibility(draft ? View.VISIBLE : View.GONE);
+            binding.btnDraftMenu.setOnClickListener(view -> {
+                android.widget.PopupMenu menu = new android.widget.PopupMenu(view.getContext(), view);
+                menu.getMenu().add(com.tuankiet.myapplication.R.string.fix_delete_draft);
+                menu.setOnMenuItemClickListener(action -> {
+                    new androidx.appcompat.app.AlertDialog.Builder(view.getContext())
+                            .setMessage(com.tuankiet.myapplication.R.string.fix_delete_draft_confirm)
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .setPositiveButton(com.tuankiet.myapplication.R.string.fix_delete_draft, (dialog, which) -> {
+                                boolean deleted = com.tuankiet.myapplication.data.DatabaseHelper.getInstance(view.getContext())
+                                        .deleteUnpublishedDraft(post.getId());
+                                if (deleted) {
+                                    int index = posts.indexOf(post);
+                                    if (index >= 0) { posts.remove(index); notifyItemRemoved(index); }
+                                    if (onDraftDeleted != null) onDraftDeleted.run();
+                                }
+                            }).show();
+                    return true;
+                });
+                menu.show();
+            });
+
             binding.tvTopicTitle.setText(post.getTopic());
             binding.tvToneBadge.setText(post.getTone() != null ? post.getTone() : binding.getRoot().getContext().getString(com.tuankiet.myapplication.R.string.tone_expert));
 
@@ -97,28 +123,28 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.PostViewHolder
             String status = post.getStatus();
             if (Post.STATUS_PUBLISHED.equals(status)) {
                 binding.tvStatusBadge.setText(binding.getRoot().getContext().getString(com.tuankiet.myapplication.R.string.message_published));
-                binding.tvStatusBadge.setTextColor(Color.parseColor("#10B981"));
-                binding.tvStatusBadge.setBackgroundColor(Color.parseColor("#ECFDF5"));
+                binding.tvStatusBadge.setTextColor(androidx.core.content.ContextCompat.getColor(binding.getRoot().getContext(), com.tuankiet.myapplication.R.color.status_green));
+                binding.tvStatusBadge.setBackgroundColor(androidx.core.content.ContextCompat.getColor(binding.getRoot().getContext(), com.tuankiet.myapplication.R.color.status_green_bg));
             } else if (Post.STATUS_PUBLISHING.equals(status)) {
                 binding.tvStatusBadge.setText(binding.getRoot().getContext().getString(com.tuankiet.myapplication.R.string.message_publishing_2));
-                binding.tvStatusBadge.setTextColor(Color.parseColor("#0284C7"));
-                binding.tvStatusBadge.setBackgroundColor(Color.parseColor("#E0F2FE"));
+                binding.tvStatusBadge.setTextColor(androidx.core.content.ContextCompat.getColor(binding.getRoot().getContext(), com.tuankiet.myapplication.R.color.primary));
+                binding.tvStatusBadge.setBackgroundColor(androidx.core.content.ContextCompat.getColor(binding.getRoot().getContext(), com.tuankiet.myapplication.R.color.primary_light));
             } else if (Post.STATUS_HANDED_OFF.equals(status)) {
                 binding.tvStatusBadge.setText(binding.getRoot().getContext().getString(com.tuankiet.myapplication.R.string.message_handed_off));
-                binding.tvStatusBadge.setTextColor(Color.parseColor("#7C3AED"));
-                binding.tvStatusBadge.setBackgroundColor(Color.parseColor("#F5F3FF"));
+                binding.tvStatusBadge.setTextColor(androidx.core.content.ContextCompat.getColor(binding.getRoot().getContext(), com.tuankiet.myapplication.R.color.status_purple));
+                binding.tvStatusBadge.setBackgroundColor(androidx.core.content.ContextCompat.getColor(binding.getRoot().getContext(), com.tuankiet.myapplication.R.color.status_purple_bg));
             } else if (Post.STATUS_PENDING.equals(status)) {
                 binding.tvStatusBadge.setText(binding.getRoot().getContext().getString(com.tuankiet.myapplication.R.string.message_queued_offline));
-                binding.tvStatusBadge.setTextColor(Color.parseColor("#2563EB"));
-                binding.tvStatusBadge.setBackgroundColor(Color.parseColor("#EFF6FF"));
+                binding.tvStatusBadge.setTextColor(androidx.core.content.ContextCompat.getColor(binding.getRoot().getContext(), com.tuankiet.myapplication.R.color.status_blue));
+                binding.tvStatusBadge.setBackgroundColor(androidx.core.content.ContextCompat.getColor(binding.getRoot().getContext(), com.tuankiet.myapplication.R.color.status_blue_bg));
             } else if (Post.STATUS_DRAFT.equals(status)) {
                 binding.tvStatusBadge.setText(binding.getRoot().getContext().getString(com.tuankiet.myapplication.R.string.message_draft));
-                binding.tvStatusBadge.setTextColor(Color.parseColor("#F59E0B"));
-                binding.tvStatusBadge.setBackgroundColor(Color.parseColor("#FFFBEB"));
+                binding.tvStatusBadge.setTextColor(androidx.core.content.ContextCompat.getColor(binding.getRoot().getContext(), com.tuankiet.myapplication.R.color.status_amber));
+                binding.tvStatusBadge.setBackgroundColor(androidx.core.content.ContextCompat.getColor(binding.getRoot().getContext(), com.tuankiet.myapplication.R.color.status_amber_bg));
             } else {
                 binding.tvStatusBadge.setText(binding.getRoot().getContext().getString(com.tuankiet.myapplication.R.string.message_failed));
-                binding.tvStatusBadge.setTextColor(Color.parseColor("#EF4444"));
-                binding.tvStatusBadge.setBackgroundColor(Color.parseColor("#FEF2F2"));
+                binding.tvStatusBadge.setTextColor(androidx.core.content.ContextCompat.getColor(binding.getRoot().getContext(), com.tuankiet.myapplication.R.color.status_red));
+                binding.tvStatusBadge.setBackgroundColor(androidx.core.content.ContextCompat.getColor(binding.getRoot().getContext(), com.tuankiet.myapplication.R.color.status_red_bg));
             }
 
             // Per-channel status & Quick open URL buttons

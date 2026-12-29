@@ -50,7 +50,8 @@ public class MockDataRepository {
         if (post.getId() > 0) {
             dbHelper.updatePost(post);
         } else {
-            dbHelper.insertPost(post);
+            long insertedId = dbHelper.insertPost(post);
+            if (insertedId > 0) post.setId(insertedId);
         }
     }
 

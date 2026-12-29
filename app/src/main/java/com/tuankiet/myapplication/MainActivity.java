@@ -122,8 +122,18 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        com.tuankiet.myapplication.worker.PostPublisherWorker.scheduleOfflinePublisher(this);
         setupBottomNavigation();
-        setupBackNavigation();
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() {
+                if (activeFragment instanceof CreatePostFragment &&
+                        ((CreatePostFragment) activeFragment).handleBackRequested()) return;
+                if (activeFragment instanceof SettingsFragment &&
+                        ((SettingsFragment) activeFragment).handleBackRequested()) return;
+                if (binding.bottomNavigation.getSelectedItemId() != R.id.nav_home) navigateToTab(R.id.nav_home);
+                else finish();
+            }
+        });
 
         // Default to Home Fragment
         if (savedInstanceState == null) {
@@ -257,7 +267,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupBottomNavigation() {
-        binding.fabCenterCreate.setOnClickListener(v -> navigateToTab(R.id.nav_create));
+
 
         binding.bottomNavigation.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId();
@@ -281,8 +291,29 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    private int pendingNavigation;
+
+    @Override protected void onPostResume() {
+        super.onPostResume();
+        if (pendingNavigation != 0) {
+            int target = pendingNavigation;
+            pendingNavigation = 0;
+            navigateToTab(target);
+        }
+    }
+
     public void navigateToTab(int navItemId) {
+        if (getSupportFragmentManager().isStateSaved()) {
+            pendingNavigation = navItemId;
+            return;
+        }
         binding.bottomNavigation.setSelectedItemId(navItemId);
+    }
+
+    public void choosePublicationMethod(com.tuankiet.myapplication.model.Post post) {
+        navigateToTab(R.id.nav_create);
+        getSupportFragmentManager().executePendingTransactions();
+        createPostFragment.showPublicationOptions(post);
     }
 
     private void switchFragment(Fragment fragment, String tag) {
@@ -290,6 +321,7 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         FragmentManager fm = getSupportFragmentManager();
+        if (fm.isStateSaved()) return;
         FragmentTransaction transaction = fm.beginTransaction();
         if (activeFragment != null && activeFragment.isAdded()) {
             transaction.hide(activeFragment);

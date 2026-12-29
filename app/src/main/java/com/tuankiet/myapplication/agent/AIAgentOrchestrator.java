@@ -376,6 +376,8 @@ public class AIAgentOrchestrator {
         return mainDown && subDown;
     }
 
+    public void close() { shutdown(); }
+
     boolean isPipelineCancelled() {
         return isCancelled || cancelled.get();
     }
@@ -2251,16 +2253,8 @@ public class AIAgentOrchestrator {
 
     private void streamLocalDraft(String fullText, StreamSink sink, long runId) throws InterruptedException {
         if (sink == null || fullText == null) return;
-        String[] words = fullText.split(" ");
-        StringBuilder current = new StringBuilder();
-        for (int i = 0; i < words.length; i++) {
-            if (isRunAborted(runId) || Thread.currentThread().isInterrupted()) return;
-            if (i > 0) current.append(' ');
-            current.append(words[i]);
-            sink.onAccumulatedText(current.toString());
-            if (demoStreamDelayMs > 0L) {
-                Thread.sleep(demoStreamDelayMs);
-            }
+        if (!isRunAborted(runId) && !Thread.currentThread().isInterrupted()) {
+            sink.onAccumulatedText(fullText);
         }
     }
 

@@ -123,8 +123,6 @@ public class InboxFragment extends Fragment {
     private SecurePreferenceManager prefManager;
     private AIAgentOrchestrator orchestrator;
     @Nullable
-    private BottomSheetDialog activeReplyDialog;
-    @Nullable
     private BottomSheetDialog activeDiscardConfirmDialog;
 
     private final List<CommentItem> cachedComments = new ArrayList<>();
@@ -148,6 +146,11 @@ public class InboxFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        if (savedInstanceState != null) {
+            selectedChannel = savedInstanceState.getString("inbox_channel", InboxFilterHelper.CHANNEL_ALL);
+            selectedPost = savedInstanceState.getString("inbox_post", InboxFilterHelper.POST_ALL);
+            selectedStatus = savedInstanceState.getString("inbox_status", InboxFilterHelper.STATUS_ALL);
+        }
         repository = MockDataRepository.getInstance(requireContext());
         prefManager = SecurePreferenceManager.getInstance(requireContext());
         orchestrator = new AIAgentOrchestrator(requireContext());
@@ -211,6 +214,22 @@ public class InboxFragment extends Fragment {
     }
 
     private void setupFilters() {
+        binding.btnInboxFilters.setOnClickListener(v -> {
+            String[] options = {getString(R.string.filter_status_all), getString(R.string.filter_status_unanswered),
+                    getString(R.string.filter_status_answered), getString(R.string.fix_filter_post)};
+            new AlertDialog.Builder(requireContext()).setTitle(R.string.fix_filters)
+                    .setItems(options, (dialog, which) -> {
+                        if (which == 3) binding.layoutPostFilter.performClick();
+                        else selectStatusFilter(which == 0 ? InboxFilterHelper.STATUS_ALL :
+                                which == 1 ? InboxFilterHelper.STATUS_UNANSWERED : InboxFilterHelper.STATUS_ANSWERED);
+                    }).setNegativeButton(android.R.string.cancel, null).show();
+        });
+        binding.btnInboxOptions.setOnClickListener(v -> {
+            android.widget.PopupMenu menu = new android.widget.PopupMenu(requireContext(), v);
+            menu.getMenu().add(R.string.ui_run_controlled_auto_reply);
+            menu.setOnMenuItemClickListener(item -> { binding.btnRunControlledAutoReply.performClick(); return true; });
+            menu.show();
+        });
         // 1. Channel Filter
         binding.tabFilterAll.setOnClickListener(v -> selectChannelFilter(InboxFilterHelper.CHANNEL_ALL));
         binding.tabFilterFacebook.setOnClickListener(v -> selectChannelFilter(InboxFilterHelper.CHANNEL_FACEBOOK));
@@ -288,13 +307,17 @@ public class InboxFragment extends Fragment {
         if (binding == null) return;
 
         adapter.applyFilters(selectedChannel, selectedPost, selectedStatus);
+        String statusLabel = InboxFilterHelper.STATUS_UNANSWERED.equals(selectedStatus) ? getString(R.string.filter_status_unanswered) :
+                InboxFilterHelper.STATUS_ANSWERED.equals(selectedStatus) ? getString(R.string.filter_status_answered) : getString(R.string.filter_status_all);
+        binding.btnInboxFilters.setText(getString(R.string.fix_filters) + " · " + statusLabel +
+                (InboxFilterHelper.POST_ALL.equals(selectedPost) ? "" : " · " + selectedPost));
 
         // Update Channel Pill visuals
-        int activeColor = getResources().getColor(R.color.primary);
+        int activeColor = getResources().getColor(R.color.card_bg);
         int textInactive = getResources().getColor(R.color.text_muted);
-        applyFilterPill(binding.tabFilterAll, InboxFilterHelper.CHANNEL_ALL.equals(selectedChannel), activeColor, Color.WHITE, textInactive);
-        applyFilterPill(binding.tabFilterFacebook, InboxFilterHelper.CHANNEL_FACEBOOK.equals(selectedChannel), activeColor, Color.WHITE, textInactive);
-        applyFilterPill(binding.tabFilterThreads, InboxFilterHelper.CHANNEL_THREADS.equals(selectedChannel), activeColor, Color.WHITE, textInactive);
+        applyFilterPill(binding.tabFilterAll, InboxFilterHelper.CHANNEL_ALL.equals(selectedChannel), activeColor, getResources().getColor(R.color.text_primary), textInactive);
+        applyFilterPill(binding.tabFilterFacebook, InboxFilterHelper.CHANNEL_FACEBOOK.equals(selectedChannel), activeColor, getResources().getColor(R.color.text_primary), textInactive);
+        applyFilterPill(binding.tabFilterThreads, InboxFilterHelper.CHANNEL_THREADS.equals(selectedChannel), activeColor, getResources().getColor(R.color.text_primary), textInactive);
 
         // Update Status Pill visuals + live counts
         int[] statusCounts = InboxFilterHelper.countByStatus(cachedComments, selectedChannel, selectedPost);
@@ -428,8 +451,8 @@ public class InboxFragment extends Fragment {
     private void updateAutoReplyModeVisuals(boolean enabled) {
         if (binding == null) return;
         binding.tvAutoReplyModeHint.setText(enabled
-                ? getString(com.tuankiet.myapplication.R.string.message_on_praise_and_faqs_only_negative_personal_and_uncertain_content_b)
-                : getString(com.tuankiet.myapplication.R.string.message_off_ai_classification_and_suggestions_only));
+                ? getString(com.tuankiet.myapplication.R.string.fix_auto_reply_enabled)
+                : getString(com.tuankiet.myapplication.R.string.fix_auto_reply_disabled));
         binding.btnRunControlledAutoReply.setEnabled(enabled && !isBotRunning);
         binding.btnRunControlledAutoReply.setAlpha(enabled && !isBotRunning ? 1.0f : 0.55f);
     }
@@ -634,11 +657,15 @@ public class InboxFragment extends Fragment {
 
     private void openReplyBottomSheet(CommentItem item) {
         if (!isAdded()) return;
-        dismissActiveDialogs();
-        BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
-        activeReplyDialog = dialog;
-        DialogReplyCommentBinding dialogBinding = DialogReplyCommentBinding.inflate(getLayoutInflater());
-        dialog.setContentView(dialogBinding.getRoot());
+        if (getChildFragmentManager().isStateSaved() ||
+                getChildFragmentManager().findFragmentByTag("comment_detail") != null) return;
+        CommentDetailSheet.newInstance(item).show(getChildFragmentManager(), "comment_detail");
+    }
+
+    void bindReplySheet(CommentDetailSheet sheet, DialogReplyCommentBinding dialogBinding, CommentItem original) {
+        CommentItem saved = repository.getCommentById(original.getId());
+        CommentItem item = saved == null ? original : saved;
+        BottomSheetDialog dialog = (BottomSheetDialog) sheet.requireDialog();
 
         if (item.getPlatform() == SocialPlatform.THREADS) {
             dialogBinding.ivDialogPlatform.setImageResource(R.drawable.ic_threads);
@@ -651,8 +678,8 @@ public class InboxFragment extends Fragment {
         dialogBinding.tvDialogPostTitle.setText(getString(R.string.message_about_post) + (item.getPostTitle() != null ? item.getPostTitle() : getString(R.string.message_post_2)));
         dialogBinding.tvDialogCommentText.setText(item.getContent());
 
-        final boolean[] manualDraftRevealed = {false};
-        final boolean[] extraReplyUnlocked = {false};
+        final boolean[] manualDraftRevealed = {sheet.manualDraftRevealed};
+        final boolean[] extraReplyUnlocked = {sheet.extraReplyUnlocked};
         final String[] initialAutoPrefill = {""};
         final boolean[] allowImmediateDismiss = {false};
         final boolean[] confirmDiscardShowing = {false};
@@ -679,7 +706,7 @@ public class InboxFragment extends Fragment {
             boolean unsaved = !allowImmediateDismiss[0]
                     && hasUnsavedReplyDraft(dialogBinding.etReplyInput.getVisibility() == View.VISIBLE, initialAutoPrefill[0], cur);
             isSheetLocked[0] = unsaved;
-            dialog.setCancelable(!unsaved);
+            sheet.setCancelable(!unsaved);
         };
 
         Runnable requestCloseReplySheet = () -> {
@@ -690,7 +717,7 @@ public class InboxFragment extends Fragment {
                     && hasUnsavedReplyDraft(dialogBinding.etReplyInput.getVisibility() == View.VISIBLE, initialAutoPrefill[0], cur);
             if (!unsaved) {
                 allowImmediateDismiss[0] = true;
-                dialog.dismiss();
+                sheet.dismiss();
                 return;
             }
             if (confirmDiscardShowing[0] || !isAdded()) {
@@ -707,7 +734,7 @@ public class InboxFragment extends Fragment {
                     () -> {
                         confirmDiscardShowing[0] = false;
                         allowImmediateDismiss[0] = true;
-                        dialog.dismiss();
+                        sheet.dismiss();
                     }
             );
             activeDiscardConfirmDialog = confirmDialog;
@@ -739,18 +766,15 @@ public class InboxFragment extends Fragment {
             }
         };
         dialog.getOnBackPressedDispatcher().addCallback(dialog, backCallback);
-        dialog.setOnDismissListener(d -> {
+        sheet.onDismissCleanup = () -> {
             backCallback.remove();
-            if (activeReplyDialog == dialog) {
-                activeReplyDialog = null;
-            }
             if (activeDiscardConfirmDialog != null) {
                 if (activeDiscardConfirmDialog.isShowing()) {
                     activeDiscardConfirmDialog.dismiss();
                 }
                 activeDiscardConfirmDialog = null;
             }
-        });
+        };
         dialog.setOnKeyListener((d, keyCode, event) -> {
             if (keyCode == KeyEvent.KEYCODE_BACK && event.getAction() == KeyEvent.ACTION_UP) {
                 requestCloseReplySheet.run();
@@ -793,16 +817,17 @@ public class InboxFragment extends Fragment {
                 }
             }
         });
-        dialog.setOnShowListener(d -> {
+        {
             View touchOutside = dialog.findViewById(com.google.android.material.R.id.touch_outside);
             if (touchOutside != null) {
                 touchOutside.setOnClickListener(v -> requestCloseReplySheet.run());
             }
-        });
+        }
 
         dialogBinding.btnAddExtraReply.setOnClickListener(v -> {
             extraReplyUnlocked[0] = true;
             initialAutoPrefill[0] = "";
+            sheet.extraReplyUnlocked = true;
             dialogBinding.etReplyInput.setText("");
             bindDialogAnalysisState(dialogBinding, item, manualDraftRevealed[0], true);
             updateReplyCancelability.run();
@@ -858,6 +883,7 @@ public class InboxFragment extends Fragment {
         // Cho phép tạo bản nháp hòa giải (chỉ khi người dùng bấm thủ công cho bình luận Tiêu cực)
         dialogBinding.btnRequestManualDraft.setOnClickListener(v -> {
             manualDraftRevealed[0] = true;
+            sheet.manualDraftRevealed = true;
             String draft = item.getAiSuggestedReply();
             if (draft == null || draft.trim().isEmpty()) {
                 CommentSafetyPolicy.CommentAnalysis fallback = CommentSafetyPolicy.analyzeCommentLocally(
@@ -889,11 +915,11 @@ public class InboxFragment extends Fragment {
                     @Override
                     public void onSuccess(String realPostUrl, String postId) {
                         repository.replyToComment(item.getId(), reply, false);
-                        if (isAdded()) {
+                        if (isAdded() && binding != null) {
                             loadComments();
                             if (dialog.isShowing()) {
                                 allowImmediateDismiss[0] = true;
-                                dialog.dismiss();
+                                sheet.dismiss();
                             }
                             Toast.makeText(requireContext(), getString(R.string.message_reply_sent_on_threads_to) + item.getAuthorName() + "!", Toast.LENGTH_LONG).show();
                         }
@@ -916,11 +942,11 @@ public class InboxFragment extends Fragment {
                     @Override
                     public void onSuccess(String realPostUrl, String postId) {
                         repository.replyToComment(item.getId(), reply, false);
-                        if (isAdded()) {
+                        if (isAdded() && binding != null) {
                             loadComments();
                             if (dialog.isShowing()) {
                                 allowImmediateDismiss[0] = true;
-                                dialog.dismiss();
+                                sheet.dismiss();
                             }
                             Toast.makeText(requireContext(), getString(R.string.message_reply_sent_on_facebook_to) + item.getAuthorName() + "!", Toast.LENGTH_LONG).show();
                         }
@@ -940,13 +966,12 @@ public class InboxFragment extends Fragment {
                 repository.replyToComment(item.getId(), reply, false);
                 loadComments();
                 allowImmediateDismiss[0] = true;
-                dialog.dismiss();
+                sheet.dismiss();
                 Toast.makeText(getContext(), getString(R.string.message_reply_saved_for) + item.getAuthorName() + "!", Toast.LENGTH_SHORT).show();
             }
         });
 
         updateReplyCancelability.run();
-        dialog.show();
     }
 
     private void bindDialogAnalysisState(DialogReplyCommentBinding dialogBinding, CommentItem item, boolean manualDraftRevealed, boolean extraReplyUnlocked) {
@@ -1069,6 +1094,13 @@ public class InboxFragment extends Fragment {
         });
     }
 
+    @Override public void onSaveInstanceState(@NonNull Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putString("inbox_channel", selectedChannel);
+        state.putString("inbox_post", selectedPost);
+        state.putString("inbox_status", selectedStatus);
+    }
+
     private void dismissActiveDialogs() {
         if (activeDiscardConfirmDialog != null) {
             if (activeDiscardConfirmDialog.isShowing()) {
@@ -1076,20 +1108,12 @@ public class InboxFragment extends Fragment {
             }
             activeDiscardConfirmDialog = null;
         }
-        if (activeReplyDialog != null) {
-            if (activeReplyDialog.isShowing()) {
-                activeReplyDialog.dismiss();
-            }
-            activeReplyDialog = null;
-        }
     }
 
     @Override
     public void onDestroyView() {
         dismissActiveDialogs();
-        if (orchestrator != null) {
-            orchestrator.cancel();
-        }
+        if (orchestrator != null) orchestrator.close();
         super.onDestroyView();
         RealSocialPublisher.setOnCommentsUpdatedListener(null);
         binding = null;

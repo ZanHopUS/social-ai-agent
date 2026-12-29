@@ -34,7 +34,6 @@ public class Issue72SettingsTest {
             scenario.onActivity(activity -> {
                 activity.navigateToTab(R.id.nav_settings);
                 activity.getSupportFragmentManager().executePendingTransactions();
-                activity.findViewById(R.id.btnToggleAdvanced).performClick();
             });
             ready.set(false);
             for (int attempt = 0; attempt < 100 && !ready.get(); attempt++) {
@@ -44,7 +43,7 @@ public class Issue72SettingsTest {
                 });
                 if (!ready.get()) Thread.sleep(100);
             }
-            assertTrue("Budget controls are visible after expanding advanced settings", ready.get());
+            assertTrue("Budget controls are visible on the single Settings page", ready.get());
             capture(scenario, R.id.etDailyTokenLimit, "issue72-budget.png");
         } finally { prefs.setDemoMode(previousDemo); }
     }

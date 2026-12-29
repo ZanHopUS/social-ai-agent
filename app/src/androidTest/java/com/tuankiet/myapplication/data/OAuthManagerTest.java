@@ -127,7 +127,7 @@ public class OAuthManagerTest {
         for (SocialAccount a : dbHelper.getAllAccounts()) {
             if (a.getPlatform() == SocialPlatform.FACEBOOK) {
                 assertFalse(a.isConnected());
-                assertTrue(a.getStatusMessage().contains("ngắt kết nối"));
+                assertEquals(context.getString(com.tuankiet.myapplication.R.string.f1_status_disconnected), a.getStatusMessage());
                 found = true;
                 break;
             }

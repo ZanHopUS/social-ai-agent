@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <color name="bg_main">#101820</color>
+    <color name="card_bg">#18232D</color>
+    <color name="bg_soft_fill">#233340</color>
+    <color name="bg_soft_alt">#233340</color>
+    <color name="card_stroke">#344454</color>
+    <color name="divider">#344454</color>
+    <color name="text_primary">#E6EDF4</color>
+    <color name="text_secondary">#B5C2CF</color>
+    <color name="text_muted">#B5C2CF</color>
+    <color name="primary">#7CC4F4</color>
+    <color name="primary_dark">#7CC4F4</color>
+    <color name="primary_light">#243E53</color>
+    <color name="hero_start">#101820</color>
+    <color name="hero_end">#101820</color>
+<color name="on_primary">#10202B</color>
+</resources>

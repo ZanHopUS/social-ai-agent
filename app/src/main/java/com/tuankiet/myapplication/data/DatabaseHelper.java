@@ -624,6 +624,21 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return list;
     }
 
+    public boolean deleteUnpublishedDraft(long postId) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            int removed = db.delete("posts", "id=? AND status=? AND COALESCE(published_fb,0)=0 " +
+                    "AND COALESCE(published_threads,0)=0",
+                    new String[]{String.valueOf(postId), Post.STATUS_DRAFT});
+            if (removed == 1) db.delete("post_channel_metrics", "post_id=?", new String[]{String.valueOf(postId)});
+            db.setTransactionSuccessful();
+            return removed == 1;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
     public void updatePost(Post post) {
         SQLiteDatabase db = getWritableDatabase();
         ContentValues cv = new ContentValues();

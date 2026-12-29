@@ -1,10 +1,10 @@
-<?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version='1.0' encoding='utf-8'?>
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -12,8 +12,6 @@
         android:backgroundTint="@color/card_bg"
         android:orientation="vertical"
         android:padding="18dp">
-
-        <!-- Handle Bar -->
         <View
             android:layout_width="36dp"
             android:layout_height="4dp"
@@ -21,21 +19,17 @@
             android:layout_marginBottom="12dp"
             android:background="@drawable/bg_soft_pill"
             android:backgroundTint="@color/stepper_inactive" />
-
-        <!-- Header Row -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal">
-
             <ImageView
                 android:id="@+id/ivDialogPlatform"
                 android:layout_width="16dp"
                 android:layout_height="16dp"
                 android:layout_marginEnd="6dp"
                 android:src="@drawable/ic_facebook" />
-
             <TextView
                 android:id="@+id/tvDialogAuthorName"
                 android:layout_width="0dp"
@@ -47,7 +41,6 @@
                 android:textSize="14.5sp"
                 android:textStyle="bold"
                 tools:text="Trần Minh Khoa (15 phút trước)" />
-
             <TextView
                 android:id="@+id/tvDialogCategoryBadge"
                 android:layout_width="wrap_content"
@@ -59,10 +52,9 @@
                 android:paddingVertical="3dp"
                 android:text="@string/badge_praise"
                 android:textColor="@color/status_green"
-                android:textSize="10sp"
+                android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
-
         <TextView
             android:id="@+id/tvDialogPostTitle"
             android:layout_width="match_parent"
@@ -71,9 +63,8 @@
             android:ellipsize="end"
             android:maxLines="2"
             android:textColor="@color/text_muted"
-            android:textSize="11sp"
+            android:textSize="13sp"
             tools:text="Về bài: 5 Xu Hướng Trí Tuệ Nhân Tạo Năm 2026" />
-
         <TextView
             android:id="@+id/tvDialogAiMeta"
             android:layout_width="match_parent"
@@ -82,8 +73,6 @@
             android:textColor="@color/primary_dark"
             android:textSize="10.5sp"
             tools:text="Độ tin cậy AI: 93% • Đủ điều kiện tự động trả lời" />
-
-        <!-- Original Comment Box -->
         <TextView
             android:id="@+id/tvDialogCommentText"
             android:layout_width="match_parent"
@@ -95,8 +84,6 @@
             android:textColor="@color/text_primary"
             android:textSize="12sp"
             tools:text="App có hỗ trợ tự nhập Gemini API Key cá nhân không bạn?" />
-
-        <!-- Read-only Sent Reply Box (Shown when comment has already been answered) -->
         <LinearLayout
             android:id="@+id/cardSentReply"
             android:layout_width="match_parent"
@@ -107,13 +94,11 @@
             android:orientation="vertical"
             android:padding="12dp"
             android:visibility="gone">
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
-
                 <TextView
                     android:id="@+id/tvSentReplyHeader"
                     android:layout_width="0dp"
@@ -121,9 +106,8 @@
                     android:layout_weight="1"
                     android:text="@string/ui_sent_reply_title"
                     android:textColor="@color/status_green"
-                    android:textSize="11sp"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
-
                 <TextView
                     android:id="@+id/btnAddExtraReply"
                     android:layout_width="wrap_content"
@@ -133,10 +117,9 @@
                     android:paddingHorizontal="4dp"
                     android:text="@string/ui_add_extra_reply"
                     android:textColor="@color/primary_dark"
-                    android:textSize="11sp"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
             </LinearLayout>
-
             <TextView
                 android:id="@+id/tvSentReplyText"
                 android:layout_width="match_parent"
@@ -147,8 +130,6 @@
                 android:textSize="12sp"
                 tools:text="Cảm ơn bạn đã ủng hộ bài viết!" />
         </LinearLayout>
-
-        <!-- AI Safety Alert Banner -->
         <LinearLayout
             android:id="@+id/cardSafetyAlert"
             android:layout_width="match_parent"
@@ -159,7 +140,6 @@
             android:orientation="vertical"
             android:padding="12dp"
             android:visibility="gone">
-
             <TextView
                 android:id="@+id/tvSafetyAlertTitle"
                 android:layout_width="wrap_content"
@@ -168,7 +148,6 @@
                 android:textColor="@color/status_red"
                 android:textSize="11.5sp"
                 android:textStyle="bold" />
-
             <TextView
                 android:id="@+id/tvSafetyAlertDetail"
                 android:layout_width="match_parent"
@@ -177,26 +156,22 @@
                 android:lineSpacingExtra="2dp"
                 android:text="@string/ui_auto_reply_is_disabled_for_negative_personal_or_uncertain_content"
                 android:textColor="@color/status_red"
-                android:textSize="11sp" />
-
+                android:textSize="13sp" />
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnRequestManualDraft"
-                style="@style/Widget.Material3.Button.TextButton"
+                android:id="@+id/btnRequestManualDraft" style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
-                android:layout_height="28dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:minHeight="0dp"
+                android:minHeight="48dp"
                 android:paddingHorizontal="4dp"
                 android:text="@string/ui_draft_a_conciliatory_reply_review_manually"
                 android:textColor="@color/status_red"
-                android:textSize="11sp"
+                android:textSize="13sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
         </LinearLayout>
-
-        <!-- AI Suggested Reply Container -->
         <LinearLayout
             android:id="@+id/cardAiSuggestedReply"
             android:layout_width="match_parent"
@@ -205,13 +180,11 @@
             android:background="@drawable/bg_soft_input"
             android:orientation="vertical"
             android:padding="12dp">
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
-
                 <TextView
                     android:id="@+id/tvAiSuggestedLabel"
                     android:layout_width="0dp"
@@ -219,38 +192,33 @@
                     android:layout_weight="1"
                     android:text="@string/ui_ai_suggestion_based_on_the_post"
                     android:textColor="@color/primary"
-                    android:textSize="11sp"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
-
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnRegenerateSuggestion"
-                    style="@style/Widget.Material3.Button.TextButton"
+                    android:id="@+id/btnRegenerateSuggestion" style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="26dp"
+                    android:layout_height="wrap_content"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:minHeight="0dp"
+                    android:minHeight="48dp"
                     android:paddingHorizontal="6dp"
                     android:text="@string/ui_generate_again"
                     android:textColor="@color/text_secondary"
                     android:textSize="10.5sp"
                     android:textStyle="bold" />
-
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnApplySuggestion"
-                    style="@style/Widget.Material3.Button.TextButton"
+                    android:id="@+id/btnApplySuggestion" style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="26dp"
+                    android:layout_height="wrap_content"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:minHeight="0dp"
+                    android:minHeight="48dp"
                     android:paddingHorizontal="6dp"
                     android:text="@string/ui_use_suggestion"
                     android:textColor="@color/primary_dark"
-                    android:textSize="11sp"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
             </LinearLayout>
-
             <TextView
                 android:id="@+id/tvAiSuggestedText"
                 android:layout_width="match_parent"
@@ -261,8 +229,6 @@
                 android:textSize="12sp"
                 tools:text="Cảm ơn bạn đã quan tâm và góp ý cho bài viết!" />
         </LinearLayout>
-
-        <!-- Editable Reply Input Box -->
         <EditText
             android:id="@+id/etReplyInput"
             android:layout_width="match_parent"
@@ -277,55 +243,50 @@
             android:textColor="@color/text_primary"
             android:textColorHint="@color/text_muted"
             android:textSize="12sp" />
-
         <TextView
             android:id="@+id/tvDeliveryChannelHint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:textColor="@color/text_muted"
-            android:textSize="10sp"
+            android:textSize="13sp"
             tools:text="Kênh gửi: Lưu cục bộ (Chế độ Demo — cấu hình Token để gửi qua API thật)" />
-
-        <!-- Action Pill Buttons -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:orientation="horizontal">
-
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDismissDialog"
                 android:layout_width="0dp"
-                android:layout_height="40dp"
+                android:layout_height="wrap_content"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:minHeight="0dp"
+                android:minHeight="48dp"
                 android:text="@string/ui_close"
                 android:textColor="@color/primary_dark"
                 android:textSize="12sp"
                 android:textStyle="bold"
                 app:backgroundTint="@color/bg_soft_fill"
-                app:cornerRadius="20dp"
+                app:cornerRadius="12dp"
                 app:strokeWidth="0dp" />
-
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSendReply"
                 android:layout_width="0dp"
-                android:layout_height="40dp"
+                android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1.2"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:minHeight="0dp"
+                android:minHeight="48dp"
                 android:text="@string/ui_send_reply"
-                android:textColor="@color/white"
+                android:textColor="@color/on_primary"
                 android:textSize="12sp"
                 android:textStyle="bold"
                 app:backgroundTint="@color/primary"
-                app:cornerRadius="20dp" />
+                app:cornerRadius="12dp" />
         </LinearLayout>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

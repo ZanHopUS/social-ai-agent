@@ -27,6 +27,7 @@ final class ApiSettingsController {
     private final ApiConnectionService service;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
+    private ApiDraftState memoryDraft;
     private LLMConfig verified;
     private LLMConfig displayedDraft;
     private String lastPrimaryModel;
@@ -52,6 +53,15 @@ final class ApiSettingsController {
         else ui.rbGemini.setChecked(true);
         ui.switchDemoMode.setChecked(prefs.getConfig().isDemoMode());
         loadProvider();
+        memoryDraft = new androidx.lifecycle.ViewModelProvider(fragment).get(ApiDraftState.class);
+        LLMConfig restored = memoryDraft.draft;
+        if (restored != null && restored.getProvider().equals(provider())) {
+            ui.etApiKey.setText(restored.getApiKey());
+            select(ui.spnModelPost, restored.getPostGenerationModel());
+            select(ui.spnModelComment, restored.getCommentClassificationModel());
+            select(ui.spnModelImage, restored.getImagePromptModel());
+            displayedDraft = draft();
+        }
         if (!ApiProvider.supported(selected)) status(R.string.api_legacy_provider);
         loading = false;
         ui.rgProvider.setOnCheckedChangeListener((group, id) -> { if (!loading) loadProvider(); });
@@ -240,5 +250,5 @@ final class ApiSettingsController {
 
     private void refreshUsage(){if(fragment instanceof SettingsFragment)((SettingsFragment)fragment).refreshUsage();}
     private boolean alive() { return !closed && fragment.isAdded(); }
-    void close() { closed = true; executor.shutdownNow(); service.cancel(); main.removeCallbacksAndMessages(null); }
+    void close() { if (memoryDraft != null && !busy) memoryDraft.draft = draft(); closed = true; executor.shutdownNow(); service.cancel(); main.removeCallbacksAndMessages(null); }
 }

@@ -74,8 +74,8 @@ public class HomeFragment extends Fragment {
     private FragmentHomeBinding binding;
     private PostAdapter adapter;
     private MockDataRepository repository;
-    private final ExecutorService syncExecutor = Executors.newSingleThreadExecutor();
-    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final ExecutorService metricsExecutor = Executors.newSingleThreadExecutor();
+    private int metricsRequest;
 
     @Nullable
     @Override
@@ -109,31 +109,11 @@ public class HomeFragment extends Fragment {
         binding.cardFbChannel.setOnClickListener(v -> openChannelDetail(SocialPlatform.FACEBOOK));
         binding.cardThreadsChannel.setOnClickListener(v -> openChannelDetail(SocialPlatform.THREADS));
 
-        binding.tvViewAll.setOnClickListener(v -> {
-            loadData();
-            if (getContext() == null) return;
-            android.content.Context appContext = requireContext().getApplicationContext();
-            if (!NetworkUtils.isNetworkAvailable(appContext)) {
-                Toast.makeText(getContext(), getString(com.tuankiet.myapplication.R.string.message_latest_data_loaded), Toast.LENGTH_SHORT).show();
-                return;
-            }
-            binding.tvViewAll.setEnabled(false);
-            syncExecutor.execute(() -> {
-                boolean synced = com.tuankiet.myapplication.util.RealSocialPublisher.syncAllPublishedAnalyticsSync(appContext, true);
-                mainHandler.post(() -> {
-                    if (!isAdded() || binding == null) return;
-                    binding.tvViewAll.setEnabled(true);
-                    loadData();
-                    Toast.makeText(
-                            getContext(),
-                            synced
-                                    ? getString(com.tuankiet.myapplication.R.string.message_analytics_updated)
-                                    : getString(com.tuankiet.myapplication.R.string.message_latest_data_loaded),
-                            Toast.LENGTH_SHORT
-                    ).show();
-                });
-            });
-        });
+        binding.rowDrafts.setOnClickListener(v -> PostsFragment.newInstance(1).show(getChildFragmentManager(), "posts"));
+        binding.rowPublishQueue.setOnClickListener(v -> PostsFragment.newInstance(2).show(getChildFragmentManager(), "posts"));
+        binding.tvViewAll.setOnClickListener(v ->
+                new PostsFragment().show(getChildFragmentManager(), "posts"));
+
     }
 
     @Override
@@ -191,6 +171,7 @@ public class HomeFragment extends Fragment {
 
     private void setupRecyclerView() {
         adapter = new PostAdapter();
+        adapter.setOnDraftDeleted(this::loadData);
         binding.rvRecentPosts.setLayoutManager(new LinearLayoutManager(getContext()));
         binding.rvRecentPosts.setAdapter(adapter);
 
@@ -199,12 +180,16 @@ public class HomeFragment extends Fragment {
                     ? SocialPlatform.THREADS
                     : SocialPlatform.FACEBOOK;
             PreviewDialogFragment dialog = PreviewDialogFragment.newInstance(post, initialPlatform);
-            dialog.setOnPreviewActionListener(createPreviewActionListener());
+            attachPreviewActions(dialog);
             dialog.show(getParentFragmentManager(), "HomePreviewDialog");
         });
     }
 
-    private void publishApprovedPostFromHome(Post post, SocialPlatform activePlatform) {
+    void publishApprovedPostFromHome(Post post, SocialPlatform activePlatform) {
+        if (!Post.STATUS_FAILED.equals(post.getStatus())) {
+            ((MainActivity) requireActivity()).choosePublicationMethod(post);
+            return;
+        }
         if (post.getIdempotencyKey() == null || post.getIdempotencyKey().trim().isEmpty()) {
             post.setIdempotencyKey(UUID.randomUUID().toString());
         }
@@ -228,8 +213,14 @@ public class HomeFragment extends Fragment {
 
         Toast.makeText(getContext(), getString(com.tuankiet.myapplication.R.string.message_publishing_post), Toast.LENGTH_SHORT).show();
         WorkManager.getInstance(requireContext())
-                .getWorkInfoByIdLiveData(workId)
-                .observe(getViewLifecycleOwner(), workInfo -> {
+                .getWorkInfosForUniqueWorkLiveData("publish_post_" + post.getId())
+                .observe(getViewLifecycleOwner(), workInfos -> {
+                    androidx.work.WorkInfo workInfo = workInfos == null || workInfos.isEmpty() ? null : workInfos.get(workInfos.size() - 1);
+                    if (workInfos != null) {
+                        for (androidx.work.WorkInfo candidate : workInfos) {
+                            if (!candidate.getState().isFinished()) { workInfo = candidate; break; }
+                        }
+                    }
                     if (!isAdded() || workInfo == null || !workInfo.getState().isFinished()) return;
 
                     loadData();
@@ -272,6 +263,12 @@ public class HomeFragment extends Fragment {
                 demoMode ? View.VISIBLE : View.GONE
         );
 
+        binding.tvFbPageName.setText("Facebook Page");
+        binding.tvThreadsProfileName.setText("Threads");
+        binding.tvFbFollowers.setText(R.string.redesign_unknown);
+        binding.tvThreadsFollowers.setText(R.string.redesign_unknown);
+        binding.tvFbStatus.setText(R.string.message_not_connected);
+        binding.tvThreadsStatus.setText(R.string.message_not_connected);
         // Accounts info
         SecurePreferenceManager prefs = SecurePreferenceManager.getInstance(ctx);
         String primaryFbToken = prefs.getFacebookToken() != null ? prefs.getFacebookToken().trim() : "";
@@ -291,7 +288,7 @@ public class HomeFragment extends Fragment {
                 boolean fbExpired = fbState == ChannelDisplayState.EXPIRED;
                 String fbName = realFbConnected && prefs.getFacebookPageName() != null && !prefs.getFacebookPageName().trim().isEmpty()
                         ? prefs.getFacebookPageName().trim()
-                        : (acc.getAccountName() != null ? acc.getAccountName().replace("Vietnam", "VN") : "AI Tech VN");
+                        : (acc.getAccountName() != null ? acc.getAccountName().replace("Vietnam", "VN") : "Facebook Page");
                 binding.tvFbPageName.setText(fbName);
                 boolean hasRealFollowers = realFbConnected && acc.getFollowerCount() > 0 && acc.getFollowerCount() != 12450;
                 binding.tvFbFollowers.setText(hasRealFollowers
@@ -315,7 +312,7 @@ public class HomeFragment extends Fragment {
                 boolean realThConnected = hasThToken && !thExpired;
                 String rawHandle = realThConnected && prefs.getThreadsUsername() != null && !prefs.getThreadsUsername().trim().isEmpty()
                         ? prefs.getThreadsUsername().trim()
-                        : (acc.getHandle() != null ? acc.getHandle().trim() : "@aitech.vn");
+                        : (acc.getHandle() != null ? acc.getHandle().trim() : "Threads");
                 if (rawHandle.contains(" ")) {
                     rawHandle = "@aitech.vn";
                 }
@@ -352,30 +349,56 @@ public class HomeFragment extends Fragment {
 
         List<AnalyticsData.DayMetric> history = DatabaseHelper.getInstance(ctx).getAnalyticsHistory();
         boolean hasHistory = history != null && !history.isEmpty();
-        binding.heroSparklineView.setVisibility(hasHistory ? View.VISIBLE : View.GONE);
+        binding.heroSparklineView.setVisibility(View.GONE);
         if (hasHistory) {
             binding.heroSparklineView.setMetrics(history);
         }
         bindHeroDayLabels(history);
 
-        // Posts & pre-fetched channel metrics on background thread (avoids N+1 SQLite in PostAdapter)
-        final android.content.Context appContext = ctx.getApplicationContext();
-        if (!syncExecutor.isShutdown()) {
-            syncExecutor.execute(() -> {
-                List<Post> posts = repository.getPosts();
-                DatabaseHelper db = DatabaseHelper.getInstance(appContext);
-                Map<Long, List<DatabaseHelper.ChannelMetricSnapshot>> metricsMap = new HashMap<>();
-                for (Post p : posts) {
-                    if (p != null) {
-                        metricsMap.put(p.getId(), db.getPostChannelMetrics(p.getId()));
-                    }
-                }
-                mainHandler.post(() -> {
-                    if (!isAdded() || binding == null || adapter == null) return;
-                    adapter.setPosts(posts, metricsMap);
-                });
-            });
+        boolean realFbConnected = prefs.isChannelEffectivelyConnected(SocialPlatform.FACEBOOK,
+                accounts.stream().anyMatch(a -> a.getPlatform() == SocialPlatform.FACEBOOK && a.isConnected()));
+        boolean realThConnected = prefs.isChannelEffectivelyConnected(SocialPlatform.THREADS,
+                accounts.stream().anyMatch(a -> a.getPlatform() == SocialPlatform.THREADS && a.isConnected()));
+        if (!realFbConnected) {
+            binding.tvFbPageName.setText("Facebook Page");
+            binding.tvFbFollowers.setText(R.string.redesign_unknown);
         }
+        if (!realThConnected) {
+            binding.tvThreadsProfileName.setText("Threads");
+            binding.tvThreadsFollowers.setText(R.string.redesign_unknown);
+        }
+
+        binding.tvFbStatus.setText(com.tuankiet.myapplication.ui.common.ChannelConnectionUiState.statusResource(prefs, SocialPlatform.FACEBOOK));
+        binding.tvThreadsStatus.setText(com.tuankiet.myapplication.ui.common.ChannelConnectionUiState.statusResource(prefs, SocialPlatform.THREADS));
+        int measuredFbFollowers = DatabaseHelper.getInstance(requireContext()).getLatestFollowerCount(SocialPlatform.FACEBOOK);
+        int measuredThreadsFollowers = DatabaseHelper.getInstance(requireContext()).getLatestFollowerCount(SocialPlatform.THREADS);
+        binding.tvFbFollowers.setText(realFbConnected && measuredFbFollowers >= 0 ?
+                measuredFbFollowers + getString(R.string.message_followers) : getString(R.string.redesign_unknown));
+        binding.tvThreadsFollowers.setText(realThConnected && measuredThreadsFollowers >= 0 ?
+                measuredThreadsFollowers + getString(R.string.message_followers) : getString(R.string.redesign_unknown));
+        // Posts
+        List<Post> posts = repository.getPosts();
+        int drafts = 0, queued = 0;
+        for (Post post : posts) {
+            if (Post.STATUS_DRAFT.equals(post.getStatus())) drafts++;
+            if (Post.STATUS_PENDING.equals(post.getStatus()) || Post.STATUS_PUBLISHING.equals(post.getStatus())) queued++;
+        }
+        binding.rowDrafts.setText(getString(R.string.redesign_drafts) + " · " + drafts);
+        binding.rowPublishQueue.setText(getString(R.string.redesign_queue) + " · " + queued);
+        List<Post> recent = new java.util.ArrayList<>(posts.subList(0, Math.min(3, posts.size())));
+        adapter.setPosts(recent);
+        final int request = ++metricsRequest;
+        final FragmentHomeBinding requestedBinding = binding;
+        final DatabaseHelper database = DatabaseHelper.getInstance(ctx.getApplicationContext());
+        metricsExecutor.execute(() -> {
+            Map<Long, List<DatabaseHelper.ChannelMetricSnapshot>> metrics = new HashMap<>();
+            for (Post post : recent) metrics.put(post.getId(), database.getPostChannelMetrics(post.getId()));
+            new Handler(Looper.getMainLooper()).post(() -> {
+                if (binding == requestedBinding && binding != null && request == metricsRequest) {
+                    adapter.setPosts(recent, metrics);
+                }
+            });
+        });
     }
 
     private void bindHeroDayLabels(List<AnalyticsData.DayMetric> history) {
@@ -388,7 +411,7 @@ public class HomeFragment extends Fragment {
             binding.layoutHeroDays.setVisibility(View.GONE);
             return;
         }
-        binding.layoutHeroDays.setVisibility(View.VISIBLE);
+        binding.layoutHeroDays.setVisibility(View.GONE);
         int count = Math.min(history.size(), dayViews.length);
         for (int i = 0; i < dayViews.length; i++) {
             if (i < count) {
@@ -403,6 +426,8 @@ public class HomeFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        androidx.fragment.app.Fragment restored = getParentFragmentManager().findFragmentByTag("HomePreviewDialog");
+        if (restored instanceof PreviewDialogFragment) attachPreviewActions((PreviewDialogFragment) restored);
         if (!com.tuankiet.myapplication.util.NetworkUtils.isNetworkAvailable(requireContext())) {
             android.widget.Toast.makeText(requireContext(), getString(com.tuankiet.myapplication.R.string.message_offline_showing_saved_data), android.widget.Toast.LENGTH_SHORT).show();
         }
@@ -417,8 +442,11 @@ public class HomeFragment extends Fragment {
 
     @Override
     public void onDestroy() {
+        metricsExecutor.shutdownNow();
         super.onDestroy();
-        syncExecutor.shutdownNow();
     }
-}
+    private void attachPreviewActions(PreviewDialogFragment dialog) {
+        dialog.setOnPreviewActionListener(createPreviewActionListener());
+    }
 
+}

@@ -183,8 +183,8 @@ public class RealSocialPublisher {
      * PHƯƠNG ÁN 1: Mở app mạng xã hội thật (Facebook, Threads) và tự động
      * sao chép nội dung AI vào Clipboard để người dùng paste & đăng bài thật ngay lập tức!
      */
-    public static void shareToRealApp(Activity activity, SocialPlatform platform, String text) {
-        if (activity == null || text == null) return;
+    public static boolean shareToRealApp(Activity activity, SocialPlatform platform, String text) {
+        if (activity == null || text == null) return false;
         captureContext(activity);
 
         ClipboardManager clipboard = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
@@ -224,16 +224,17 @@ public class RealSocialPublisher {
             Intent chooser = Intent.createChooser(new Intent(Intent.ACTION_SEND)
                     .setType("text/plain")
                     .putExtra(Intent.EXTRA_TEXT, text), str(R.string.f5_share_chooser_title, "Share SocialAI post to:"));
-            activity.startActivity(chooser);
+            try { activity.startActivity(chooser); } catch (RuntimeException error) { return false; }
             Toast.makeText(activity, str(R.string.f5_share_copied_choose, "Content copied! Please choose an app to publish."), Toast.LENGTH_LONG).show();
         }
+        return true;
     }
 
     /**
      * Mở ứng dụng Threads thật (Instagram Threads) để đăng bài
      */
-    public static void shareToThreads(Activity activity, String text) {
-        if (activity == null || text == null) return;
+    public static boolean shareToThreads(Activity activity, String text) {
+        if (activity == null || text == null) return false;
         captureContext(activity);
 
         ClipboardManager clipboard = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
@@ -254,9 +255,10 @@ public class RealSocialPublisher {
             try {
                 Intent webIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://threads.net"));
                 activity.startActivity(webIntent);
-                Toast.makeText(activity, str(R.string.f5_share_copied_threads_web, "Content copied! Opening Threads in browser."), Toast.LENGTH_LONG).show();
-            } catch (Exception ignored) {}
+                Toast.makeText(activity, "📋 Đã sao chép nội dung! Đang mở Threads trên trình duyệt.", Toast.LENGTH_LONG).show();
+            } catch (Exception ignored) { return false; }
         }
+        return true;
     }
 
     /**

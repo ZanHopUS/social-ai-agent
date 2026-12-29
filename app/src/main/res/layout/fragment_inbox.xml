@@ -1,13 +1,12 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
+    xmlns:ns2="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_main"
     android:orientation="vertical">
-
-    <!-- Top Header + Filters + Compact Auto-Reply Panel -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -15,27 +14,19 @@
         android:paddingHorizontal="16dp"
         android:paddingTop="10dp"
         android:paddingBottom="4dp">
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal">
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/ui_inbox"
+                    android:text="@string/nav_inbox"
                     android:textColor="@color/text_primary"
-                    android:textSize="18sp"
+                    android:textSize="26sp"
                     android:textStyle="bold" />
-
                 <TextView
                     android:id="@+id/tvSyncStatus"
                     android:layout_width="wrap_content"
@@ -43,9 +34,8 @@
                     android:layout_marginTop="1dp"
                     android:text="@string/sync_status_auto"
                     android:textColor="@color/text_muted"
-                    android:textSize="10sp" />
+                    android:textSize="13sp" />
             </LinearLayout>
-
             <TextView
                 android:id="@+id/tvRefreshInbox"
                 android:layout_width="wrap_content"
@@ -58,25 +48,16 @@
                 android:paddingVertical="5dp"
                 android:text="@string/ui_refresh"
                 android:textColor="@color/primary"
-                android:textSize="11sp"
+                android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
-
-        <!-- Filter 1: Channel (Tất cả / Facebook / Threads) -->
-        <com.google.android.material.card.MaterialCardView
-            style="@style/SocialCard"
+        <com.google.android.material.card.MaterialCardView style="@style/SocialCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            app:cardCornerRadius="18dp"
-            app:cardElevation="1dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:padding="2.5dp">
-
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:padding="2.5dp">
                 <TextView
                     android:id="@+id/tabFilterAll"
                     android:layout_width="0dp"
@@ -86,10 +67,9 @@
                     android:backgroundTint="@color/primary"
                     android:gravity="center"
                     android:text="@string/filter_status_all"
-                    android:textColor="@color/white"
-                    android:textSize="11sp"
+                    android:textColor="@color/on_primary"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
-
                 <TextView
                     android:id="@+id/tabFilterFacebook"
                     android:layout_width="0dp"
@@ -98,9 +78,8 @@
                     android:gravity="center"
                     android:text="Facebook"
                     android:textColor="@color/text_muted"
-                    android:textSize="11sp"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
-
                 <TextView
                     android:id="@+id/tabFilterThreads"
                     android:layout_width="0dp"
@@ -109,12 +88,19 @@
                     android:gravity="center"
                     android:text="Threads"
                     android:textColor="@color/text_muted"
-                    android:textSize="11sp"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
-
-        <!-- Filter 2: Status (Tất cả / Chưa trả lời / Đã trả lời) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnInboxFilters"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:gravity="start|center_vertical"
+            android:text="@string/fix_filters"
+            android:textColor="@color/text_secondary"
+            app:backgroundTint="@color/bg_main" />
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -122,8 +108,8 @@
             android:background="@drawable/bg_soft_pill"
             android:backgroundTint="@color/bg_soft_alt"
             android:orientation="horizontal"
-            android:padding="2.5dp">
-
+            android:padding="2.5dp"
+            android:visibility="gone">
             <TextView
                 android:id="@+id/tabStatusAll"
                 android:layout_width="0dp"
@@ -136,7 +122,6 @@
                 android:textColor="@color/primary_dark"
                 android:textSize="10.5sp"
                 android:textStyle="bold" />
-
             <TextView
                 android:id="@+id/tabStatusUnanswered"
                 android:layout_width="0dp"
@@ -147,7 +132,6 @@
                 android:textColor="@color/text_muted"
                 android:textSize="10.5sp"
                 android:textStyle="bold" />
-
             <TextView
                 android:id="@+id/tabStatusAnswered"
                 android:layout_width="0dp"
@@ -159,8 +143,6 @@
                 android:textSize="10.5sp"
                 android:textStyle="bold" />
         </LinearLayout>
-
-        <!-- Filter 3: Post Selector Pill -->
         <LinearLayout
             android:id="@+id/layoutPostFilter"
             android:layout_width="match_parent"
@@ -171,8 +153,8 @@
             android:focusable="true"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="10dp">
-
+            android:paddingHorizontal="10dp"
+            android:visibility="gone">
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -180,7 +162,6 @@
                 android:textColor="@color/primary_dark"
                 android:textSize="10.5sp"
                 android:textStyle="bold" />
-
             <TextView
                 android:id="@+id/tvSelectedPostFilter"
                 android:layout_width="0dp"
@@ -191,7 +172,6 @@
                 android:text="@string/filter_post_all"
                 android:textColor="@color/text_primary"
                 android:textSize="10.5sp" />
-
             <TextView
                 android:id="@+id/tvClearPostFilter"
                 android:layout_width="wrap_content"
@@ -202,20 +182,17 @@
                 android:paddingHorizontal="4dp"
                 android:text="✕"
                 android:textColor="@color/text_muted"
-                android:textSize="11sp"
+                android:textSize="13sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
-
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="▾"
                 android:textColor="@color/primary"
-                android:textSize="11sp"
+                android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
-
-        <!-- Hidden legacy ChipGroup preserved for ViewBinding compatibility -->
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/chipGroupFilter"
             android:layout_width="0dp"
@@ -225,16 +202,12 @@
             <com.google.android.material.chip.Chip android:id="@+id/chipFilterFacebook" android:layout_width="0dp" android:layout_height="0dp" />
             <com.google.android.material.chip.Chip android:id="@+id/chipFilterThreads" android:layout_width="0dp" android:layout_height="0dp" />
         </com.google.android.material.chip.ChipGroup>
-
-        <!-- Compact Single-Row Controlled Auto-Reply Bar (F6) -->
-        <com.google.android.material.card.MaterialCardView
-            style="@style/SocialCard"
+        <com.google.android.material.card.MaterialCardView style="@style/SocialCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="1dp">
-
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp">
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -242,24 +215,21 @@
                 android:orientation="horizontal"
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="6dp">
-
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginEnd="6dp"
                     android:orientation="vertical">
-
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:ellipsize="end"
                         android:maxLines="1"
-                        android:text="@string/ui_controlled_auto_reply"
+                        android:text="@string/fix_auto_reply_title"
                         android:textColor="@color/text_primary"
-                        android:textSize="11sp"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
-
                     <TextView
                         android:id="@+id/tvAutoReplyModeHint"
                         android:layout_width="wrap_content"
@@ -268,42 +238,50 @@
                         android:maxLines="2"
                         android:text="@string/ui_praise_and_faqs_only_negative_personal_and_uncertain_content_bloc"
                         android:textColor="@color/text_muted"
-                        android:textSize="9.5sp" />
+                        android:textSize="13sp" />
                 </LinearLayout>
-
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switchAutoReplyMode"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="6dp"
                     android:checked="true" />
-
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnRunControlledAutoReply"
                     android:layout_width="wrap_content"
-                    android:layout_height="30dp"
+                    android:layout_height="wrap_content"
                     android:background="@drawable/bg_pill_gradient"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:minWidth="76dp"
-                    android:minHeight="0dp"
+                    android:minHeight="48dp"
                     android:paddingHorizontal="12dp"
                     android:text="@string/ui_run_controlled_auto_reply"
                     android:textColor="@color/white"
-                    android:textSize="11sp"
+                    android:textSize="13sp"
                     android:textStyle="bold"
                     app:backgroundTint="@null"
-                    app:cornerRadius="15dp" />
+                    app:cornerRadius="12dp"
+                    android:visibility="gone" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnInboxOptions"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:text="⋮"
+                    android:contentDescription="@string/fix_reply_options"
+                    app:backgroundTint="@color/card_bg"
+                    android:textColor="@color/text_primary"
+                    android:padding="0dp"
+                    android:minWidth="0dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
-
-    <!-- Comments List inside SwipeRefreshLayout -->
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/swipeRefreshLayout"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
-
         <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -311,29 +289,20 @@
             android:paddingHorizontal="18dp"
             android:paddingTop="4dp"
             android:paddingBottom="24dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <!-- Filter summary row -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="6dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
-
                     <TextView
                         android:id="@+id/tvFilterSummary"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:textColor="@color/text_muted"
-                        android:textSize="10.5sp"
-                        tools:text="Hiển thị 8 bình luận • 3 cảnh báo an toàn" />
-
+                        android:textSize="10.5sp" ns2:text="Hiển thị 8 bình luận • 3 cảnh báo an toàn" />
                     <TextView
                         android:id="@+id/tvResetFilters"
                         android:layout_width="wrap_content"
@@ -347,25 +316,15 @@
                         android:textStyle="bold"
                         android:visibility="gone" />
                 </LinearLayout>
-
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/SocialCard"
+                <com.google.android.material.card.MaterialCardView style="@style/SocialCard"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
-
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
                         <androidx.recyclerview.widget.RecyclerView
                             android:id="@+id/rvComments"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:nestedScrollingEnabled="false"
-                            tools:listitem="@layout/item_comment_card" />
-
-                        <!-- Empty State when filters match 0 comments -->
+                            android:nestedScrollingEnabled="false" ns2:listitem="@layout/item_comment_card" />
                         <LinearLayout
                             android:id="@+id/layoutEmptyComments"
                             android:layout_width="match_parent"
@@ -375,7 +334,6 @@
                             android:paddingHorizontal="20dp"
                             android:paddingVertical="28dp"
                             android:visibility="gone">
-
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -383,7 +341,6 @@
                                 android:textColor="@color/text_primary"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
-
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -391,27 +348,25 @@
                                 android:gravity="center"
                                 android:text="@string/ui_change_the_channel_post_or_status_filter_or_pull_down_to_sync"
                                 android:textColor="@color/text_muted"
-                                android:textSize="11sp" />
-
+                                android:textSize="13sp" />
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnEmptyResetFilters"
                                 android:layout_width="wrap_content"
-                                android:layout_height="32dp"
+                                android:layout_height="wrap_content"
                                 android:layout_marginTop="10dp"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp"
-                                android:minHeight="0dp"
+                                android:minHeight="48dp"
                                 android:text="@string/ui_view_all_comments"
                                 android:textColor="@color/primary_dark"
-                                android:textSize="11sp"
+                                android:textSize="13sp"
                                 android:textStyle="bold"
                                 app:backgroundTint="@color/bg_soft_fill"
-                                app:cornerRadius="16dp" />
+                                app:cornerRadius="12dp" />
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
-
 </LinearLayout>

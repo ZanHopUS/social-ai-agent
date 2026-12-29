@@ -88,7 +88,7 @@ public class AgentLogAdapter extends RecyclerView.Adapter<AgentLogAdapter.LogVie
         holder.tvLogOutput.setText(!output.trim().isEmpty() ? output : holder.itemView.getContext().getString(com.tuankiet.myapplication.R.string.message_no_result));
 
         String model = (log.getModelName() != null && !log.getModelName().trim().isEmpty())
-                ? log.getModelName() : "gemini-3.1-flash-lite";
+                ? log.getModelName() : holder.itemView.getContext().getString(R.string.usage_unknown);
         holder.tvLogModel.setText(model);
         holder.tvLogModelDetail.setText(holder.itemView.getContext().getString(com.tuankiet.myapplication.R.string.message_ai_model) + model);
         holder.tvLogCostRateDetail.setText(holder.itemView.getContext().getString(R.string.usage_log_note,displayedCost));

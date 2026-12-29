@@ -52,6 +52,12 @@ public class AnalyticsFragment extends Fragment {
         reportGenerator = new com.tuankiet.myapplication.util.WeeklyInsightsGenerator(requireContext());
         binding.btnWeeklyInsights.setOnClickListener(v -> loadWeeklyReport(true));
 
+        binding.btnAnalyticsInfo.setOnClickListener(v -> new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle(R.string.fix_metrics_info).setMessage(R.string.analytics_er_formula)
+                .setPositiveButton(android.R.string.ok, null).show());
+        binding.btnAnalyticsMore.setOnClickListener(v -> binding.analyticsMore.setVisibility(
+                binding.analyticsMore.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
+        loadAnalytics();
         binding.swipeRefreshAnalytics.setColorSchemeColors(
                 getResources().getColor(R.color.primary),
                 getResources().getColor(R.color.status_blue)
@@ -113,11 +119,20 @@ public class AnalyticsFragment extends Fragment {
         binding.tvThreadsReach.setText(String.format(Locale.US, "%,d %s · %,d %s",
                 data.getThreadsLikes(), likesLabel, data.getThreadsComments(), commentsLabel));
 
+        com.tuankiet.myapplication.data.DatabaseHelper database =
+                com.tuankiet.myapplication.data.DatabaseHelper.getInstance(requireContext());
+        if (database.getChannelTotals(com.tuankiet.myapplication.model.SocialPlatform.FACEBOOK)[3] == 0)
+            binding.tvFbReach.setText(R.string.redesign_unknown);
+        if (database.getChannelTotals(com.tuankiet.myapplication.model.SocialPlatform.THREADS)[3] == 0)
+            binding.tvThreadsReach.setText(R.string.redesign_unknown);
+
         int fbTotal = data.getFacebookLikes() + data.getFacebookComments();
         int thTotal = data.getThreadsLikes() + data.getThreadsComments();
         int maxChannelTotal = Math.max(1, Math.max(fbTotal, thTotal));
-        binding.pbFacebookCompare.setProgress(fbTotal > 0 ? Math.max(8, Math.round(fbTotal * 100f / maxChannelTotal)) : 0);
-        binding.pbThreadsCompare.setProgress(thTotal > 0 ? Math.max(8, Math.round(thTotal * 100f / maxChannelTotal)) : 0);
+        binding.pbFacebookCompare.setVisibility(fbTotal > 0 ? View.VISIBLE : View.GONE);
+        binding.pbThreadsCompare.setVisibility(thTotal > 0 ? View.VISIBLE : View.GONE);
+        binding.pbFacebookCompare.setProgress(fbTotal > 0 ? Math.round(fbTotal * 100f / maxChannelTotal) : 0);
+        binding.pbThreadsCompare.setProgress(thTotal > 0 ? Math.round(thTotal * 100f / maxChannelTotal) : 0);
 
         // 3. AI Weekly Summary Report
         String topPost = data.getTopPerformingPost();

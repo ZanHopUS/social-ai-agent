@@ -92,7 +92,7 @@ public class PreviewDialogFragment extends DialogFragment {
         if (dialog != null && dialog.getWindow() != null) {
             dialog.getWindow().setLayout(
                     ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
+                    ViewGroup.LayoutParams.MATCH_PARENT
             );
         }
     }
@@ -1138,7 +1138,7 @@ public class PreviewDialogFragment extends DialogFragment {
 
     @Override
     public void onDestroyView() {
-        if (orchestrator != null) orchestrator.cancel();
+        if (orchestrator != null) orchestrator.close();
         super.onDestroyView();
         binding = null;
     }
