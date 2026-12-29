@@ -1,15 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">SocialAI</string>
     <string name="app_tagline">Mobile AI Agent Quản Lý Mạng Xã Hội</string>
-
-    <!-- Navigation -->
     <string name="nav_home">Trang chủ</string>
-    <string name="nav_create">AI Studio</string>
+    <string name="nav_create">Tạo</string>
     <string name="nav_inbox">Hộp thư</string>
     <string name="nav_analytics">Thống kê</string>
     <string name="nav_settings">Cài đặt</string>
-
-    <!-- Home Screen -->
     <string name="home_title">SocialAI Studio</string>
     <string name="home_subtitle">Trợ lý AI xây dựng kênh cá nhân của bạn</string>
     <string name="connected_channels">Kênh Đang Hoạt Động</string>
@@ -20,8 +17,6 @@
     <string name="recent_posts">Bài Viết Gần Đây</string>
     <string name="view_all">Xem tất cả</string>
     <string name="btn_create_post">Tạo bài mới bằng AI</string>
-
-    <!-- Create Post Screen -->
     <string name="create_title">AI Content Studio</string>
     <string name="create_step1">Bước 1: Nhập ý tưởng</string>
     <string name="create_step2">Bước 2: AI Pipeline</string>
@@ -42,8 +37,6 @@
     <string name="btn_cancel">Hủy bỏ</string>
     <string name="btn_publish">Đăng ngay lên các kênh</string>
     <string name="btn_save_draft">Lưu nháp offline</string>
-
-    <!-- Inbox Screen -->
     <string name="inbox_title">Hộp Thư Tương Tác</string>
     <string name="inbox_subtitle">Gom phản hồi từ Facebook &amp; Threads</string>
     <string name="filter_all">Tất cả</string>
@@ -63,8 +56,6 @@
     <string name="safety_alert_msg">Comment này có dấu hiệu tiêu cực hoặc rủi ro thương hiệu. Hệ thống đã khóa tự động trả lời để tránh phát ngôn sai lệch. Bạn vui lòng tự xem xét và phản hồi thủ công.</string>
     <string name="btn_send_reply">Gửi phản hồi</string>
     <string name="sync_status_auto">Đồng bộ nền định kỳ tự động</string>
-
-    <!-- Analytics Screen -->
     <string name="analytics_title">Thống Kê Tăng Trưởng</string>
     <string name="analytics_subtitle">Hiệu suất từ dữ liệu đã đồng bộ</string>
     <string name="total_reach">Tổng số lượt xem (Reach)</string>
@@ -82,8 +73,6 @@
     <string name="top_performing_post_header">Top Bài Viết Hiệu Quả Nhất</string>
     <string name="ai_weekly_report">Báo Cáo Tuần Do AI Tóm Tắt</string>
     <string name="next_week_advice_header">Đề Xuất Tuần Tới Từ AI</string>
-
-    <!-- Settings &amp; Dialogs -->
     <string name="settings_title">Cài Đặt &amp; BYOK</string>
     <string name="settings_channels">Tài Khoản Mạng Xã Hội</string>
     <string name="settings_llm">Cấu Hình LLM (BYOK)</string>
@@ -182,10 +171,10 @@
     <string name="ui_top_posts_and_recommendations">Top bài viết &amp; Gợi ý tuần tới</string>
     <string name="ui_create_post">Tạo bài viết</string>
     <string name="ui_logs">Nhật ký</string>
-    <string name="ui_step_1_3">Bước 1/3</string>
-    <string name="ui_1_brief">1. Brief</string>
-    <string name="ui_2_ai_writing">2. AI Viết</string>
-    <string name="ui_3_review">3. Duyệt</string>
+    <string name="ui_step_1_3">1/2</string>
+    <string name="ui_1_brief">Thông tin</string>
+    <string name="ui_2_ai_writing">Đang soạn</string>
+    <string name="ui_3_review">Duyệt</string>
     <string name="ui_post_topic">Chủ đề bài viết</string>
     <string name="ui_mobile_tips">+ Tips Mobile</string>
     <string name="ui_tone_and_language">Giọng văn &amp; Ngôn ngữ</string>
@@ -429,10 +418,10 @@
     <string name="message_share_socialai_post_to" formatted="false">Đăng bài SocialAI lên:</string>
     <string name="message_selected_text" formatted="false">đoạn đã chọn</string>
     <string name="message_post_3" formatted="false">bài viết (</string>
-    <string name="message_ai_is_processing" formatted="false">AI đang xử lý &quot;</string>
-    <string name="message_updated" formatted="false">" đã cập nhật &quot;"</string>
-    <string name="message_updated_2" formatted="false">Đã cập nhật &quot;</string>
-    <string name="message_demo_mode" formatted="false">&quot; (Chế độ Demo)</string>
+    <string name="message_ai_is_processing" formatted="false">AI đang xử lý "</string>
+    <string name="message_updated" formatted="false">" đã cập nhật ""</string>
+    <string name="message_updated_2" formatted="false">Đã cập nhật "</string>
+    <string name="message_demo_mode" formatted="false">" (Chế độ Demo)</string>
     <string name="message_new_ai_illustration_generated" formatted="false">Đã sinh ảnh minh họa AI mới thành công!</string>
     <string name="message_new_illustration_created" formatted="false">Đã tạo ảnh minh họa mới (</string>
     <string name="message_image_prompt_2" formatted="false">"Prompt ảnh: "</string>
@@ -504,8 +493,8 @@
     <string name="message_post_preview" formatted="false">Xem trước bài viết</string>
     <string name="message_no_image_prompt_yet_tap_generate_image_again_to_create_one" formatted="false">Chưa có prompt ảnh — bấm \'Sinh lại ảnh\' để Visual Agent tạo ảnh mới.</string>
     <string name="message_post_5" formatted="false">bài viết</string>
-    <string name="message_applied" formatted="false">" đã áp dụng &quot;"</string>
-    <string name="message_applied_2" formatted="false">Đã áp dụng &quot;</string>
+    <string name="message_applied" formatted="false">" đã áp dụng ""</string>
+    <string name="message_applied_2" formatted="false">Đã áp dụng "</string>
     <string name="message_new_template_illustration_created" formatted="false">Đã tạo mẫu ảnh minh họa mới (</string>
     <string name="message_have_you_reviewed_and_approved_the_content_and_illustration_for_p" formatted="false">Bạn xác nhận đã rà soát nội dung &amp; ảnh minh họa và cho phép xuất bản?\n\n</string>
     <string name="message_approved_channel" formatted="false">"• Kênh duyệt: "</string>
@@ -541,8 +530,6 @@
     <string name="ui_not_enough_follower_data">Chưa có dữ liệu người theo dõi</string>
     <string name="message_analytics_updated">Đã cập nhật số liệu mới nhất</string>
     <string name="message_no_real_data_yet">Chưa có dữ liệu</string>
-
-    <!-- QA Polish &amp; i18n strings -->
     <string name="ui_post_detail_title">Chi tiết bài viết</string>
     <string name="ui_open_original_post">Mở bài viết gốc</string>
     <string name="ui_status_published">Đã đăng</string>
@@ -926,4 +913,62 @@
     <string name="f5_sync_default_fb_post_title">Bài đăng Facebook Page</string>
     <string name="f5_sync_just_synced">Vừa đồng bộ</string>
     <string name="f5_sync_default_fb_author">Người dùng Facebook</string>
+
+    <string name="redesign_overview">Tổng quan hôm nay</string>
+    <string name="redesign_view_all">Xem tất cả</string>
+    <string name="redesign_recent">Thu gọn</string>
+    <string name="redesign_unknown">Chưa có dữ liệu</string>
+    <string name="redesign_back">Quay lại</string>
+    <string name="redesign_settings_language">Ngôn ngữ</string>
+    <string name="redesign_settings_social">Tài khoản mạng xã hội</string>
+    <string name="redesign_settings_api">Kết nối nhà cung cấp</string>
+    <string name="redesign_settings_usage">Mức sử dụng và chi phí</string>
+    <string name="redesign_settings_logs">Nhật ký hoạt động</string>
+    <string name="redesign_settings_advanced">Thử nghiệm và nâng cao</string>
+    <string name="redesign_hooks">Chọn câu mở đầu</string>
+    <string-array name="redesign_post_filters">
+        <item>Tất cả bài viết</item>
+        <item>Bản nháp</item>
+        <item>Hàng đợi</item>
+        <item>Lỗi đăng</item>
+    </string-array>
+    <string name="redesign_tone">GIỌNG VĂN</string>
+    <string name="redesign_channels">ĐĂNG LÊN</string>
+    <string name="redesign_more_options">Tùy chọn thêm</string>
+    <string name="redesign_continue">Tiếp tục</string>
+    <string name="ui_topic">CHỦ ĐỀ</string>
+    <string name="redesign_publish_selected">API — các kênh đã chọn</string>
+    <string name="redesign_share">Chia sẻ bằng ứng dụng</string>
+    <string name="redesign_leave_editor">Rời màn soạn bài?</string>
+    <string name="redesign_keep_editing">Tiếp tục sửa</string>
+    <string name="redesign_discard">Bỏ thay đổi</string>
+    <string name="redesign_retry_channels">Thử lại kênh lỗi</string>
+    <string name="redesign_retry_channels_hint">Gửi lại bản đã duyệt tới các kênh chưa đăng thành công.</string>
+    <string name="redesign_reconnect">Cần kết nối lại</string>
+    <string name="redesign_credential_saved">Đã lưu token</string>
+    <string name="redesign_no_posts">Chưa có bài viết trong mục này</string>
+    <string name="redesign_drafts">Bản nháp</string>
+    <string name="redesign_queue">Hàng đợi đăng</string>
+    <string name="fix_disconnect_confirm">Ngắt kết nối kênh này?</string>
+    <string name="fix_disconnect">Ngắt kết nối</string>
+    <string name="fix_new_post">Tạo bài mới</string>
+    <string name="fix_continue_editing">Tiếp tục sửa</string>
+    <string name="fix_draft_actions">Thao tác bản nháp</string>
+    <string name="fix_delete_draft">Xóa bản nháp</string>
+    <string name="fix_delete_draft_confirm">Xóa bản nháp này?</string>
+    <string name="fix_by_channel">THEO KÊNH</string>
+    <string name="fix_weekly_engagement">TƯƠNG TÁC TRONG TUẦN</string>
+    <string name="fix_metrics_info">Cách tính số liệu</string>
+    <string name="fix_more_metrics">Follower và bài hiệu quả</string>
+    <string name="fix_filters">Bộ lọc</string>
+    <string name="fix_filter_post">Lọc theo bài viết…</string>
+    <string name="fix_reply_options">Tùy chọn trả lời</string>
+    <string name="fix_auto_reply_title">Tự động trả lời</string>
+    <string name="fix_reply_action">Trả lời</string>
+    <string name="fix_needs_review">Cần xem xét</string>
+    <string name="fix_save_before_new">Lưu bài hiện tại và tạo bài mới?</string>
+    <string name="fix_save_and_new">Lưu và tạo mới</string>
+    <string name="fix_auto_reply_enabled">Khen ngợi và câu hỏi thường gặp</string>
+    <string name="fix_auto_reply_disabled">Đang tắt</string>
+    <string name="fix_connect">Kết nối</string>
 </resources>

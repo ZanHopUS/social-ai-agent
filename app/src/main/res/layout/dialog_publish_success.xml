@@ -1,5 +1,6 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -7,8 +8,6 @@
     android:backgroundTint="@color/card_bg"
     android:orientation="vertical"
     android:padding="20dp">
-
-    <!-- BottomSheet Handle Bar -->
     <View
         android:layout_width="40dp"
         android:layout_height="4dp"
@@ -16,14 +15,11 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/bg_badge_rounded"
         android:backgroundTint="@color/card_stroke" />
-
-    <!-- Success Header with Icon -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal">
-
         <ImageView
             android:layout_width="44dp"
             android:layout_height="44dp"
@@ -32,14 +28,12 @@
             android:padding="8dp"
             android:src="@drawable/ic_check_circle"
             app:tint="@color/status_green" />
-
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="14dp"
             android:layout_weight="1"
             android:orientation="vertical">
-
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -47,7 +41,6 @@
                 android:textColor="@color/text_primary"
                 android:textSize="18sp"
                 android:textStyle="bold" />
-
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -57,20 +50,8 @@
                 android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginVertical="16dp"
-        android:background="@color/divider" />
-
-    <!-- Platform Cards Container -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
-
-        <!-- Facebook Item -->
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="16dp" android:background="@color/divider" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardSuccessFacebook"
             android:layout_width="match_parent"
@@ -81,24 +62,13 @@
             app:cardElevation="0dp"
             app:strokeColor="@color/card_stroke"
             app:strokeWidth="1dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="12dp">
-
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:src="@drawable/ic_facebook" />
-
+                    <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_facebook" />
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -108,7 +78,6 @@
                         android:textColor="@color/text_primary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
-
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -118,10 +87,9 @@
                         android:paddingVertical="3dp"
                         android:text="@string/ui_published"
                         android:textColor="@color/status_green"
-                        android:textSize="11sp"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
                 </LinearLayout>
-
                 <TextView
                     android:id="@+id/tvSuccessFacebookUrl"
                     android:layout_width="match_parent"
@@ -138,8 +106,6 @@
                     android:textSize="12sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
-
-        <!-- Threads Item -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardSuccessThreads"
             android:layout_width="match_parent"
@@ -150,24 +116,13 @@
             app:cardElevation="0dp"
             app:strokeColor="@color/card_stroke"
             app:strokeWidth="1dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="12dp">
-
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:src="@drawable/ic_threads" />
-
+                    <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_threads" />
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -177,7 +132,6 @@
                         android:textColor="@color/text_primary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
-
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -187,10 +141,9 @@
                         android:paddingVertical="3dp"
                         android:text="@string/ui_published"
                         android:textColor="@color/status_green"
-                        android:textSize="11sp"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
                 </LinearLayout>
-
                 <TextView
                     android:id="@+id/tvSuccessThreadsUrl"
                     android:layout_width="match_parent"
@@ -208,8 +161,6 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
-
-    <!-- F6 Background Worker Banner -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -219,13 +170,7 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:padding="10dp">
-
-        <ImageView
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:src="@drawable/ic_sparkles"
-            app:tint="@color/primary" />
-
+        <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_sparkles" app:tint="@color/primary" />
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -233,31 +178,29 @@
             android:lineSpacingExtra="2dp"
             android:text="@string/publish_background_active"
             android:textColor="@color/primary_dark"
-            android:textSize="11sp" />
+            android:textSize="13sp" />
     </LinearLayout>
-
-    <!-- Buttons -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSuccessGoDashboard"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
+        android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:backgroundTint="@color/primary"
         android:insetTop="0dp"
         android:insetBottom="0dp"
         android:text="@string/ui_view_overview"
-        android:textColor="@color/white"
+        android:textColor="@color/on_primary"
         android:textSize="14sp"
         android:textStyle="bold"
-        app:cornerRadius="12dp" />
-
+        app:cornerRadius="12dp"
+        android:minHeight="48dp" />
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnSuccessDismiss"
-        style="@style/Widget.MaterialComponents.Button.TextButton"
+        android:id="@+id/btnSuccessDismiss" style="@style/Widget.MaterialComponents.Button.TextButton"
         android:layout_width="match_parent"
-        android:layout_height="44dp"
+        android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:text="@string/ui_close"
         android:textColor="@color/text_secondary"
-        android:textSize="13sp" />
+        android:textSize="13sp"
+        android:minHeight="48dp" />
 </LinearLayout>

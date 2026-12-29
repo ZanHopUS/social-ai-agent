@@ -3,11 +3,7 @@ package com.tuankiet.myapplication.ui.custom;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.LinearGradient;
 import android.graphics.Paint;
-import android.graphics.Path;
-import android.graphics.RectF;
-import android.graphics.Shader;
 import android.util.AttributeSet;
 import android.view.View;
 
@@ -20,17 +16,12 @@ import java.util.List;
 
 public class CustomAnalyticsChartView extends View {
 
-    private final Paint axisPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint gridPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint labelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint fbBarPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint liBarPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint lineFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint pointPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private List<AnalyticsData.DayMetric> data = new ArrayList<>();
     private int maxVal = 1000;
+    private int selectedIndex = -1;
 
     public CustomAnalyticsChartView(Context context) {
         super(context);
@@ -48,24 +39,14 @@ public class CustomAnalyticsChartView extends View {
     }
 
     private void init() {
-        axisPaint.setColor(Color.parseColor("#EAE5DC"));
-        axisPaint.setStrokeWidth(2f);
 
-        gridPaint.setColor(Color.parseColor("#F3EFE7"));
-        gridPaint.setStrokeWidth(1.5f);
 
         labelPaint.setColor(Color.parseColor("#78716C"));
         labelPaint.setTextSize(spToPx(11));
         labelPaint.setTextAlign(Paint.Align.CENTER);
 
-        fbBarPaint.setColor(Color.parseColor("#1877F2"));
-        liBarPaint.setColor(Color.parseColor("#1C1917"));
 
-        linePaint.setColor(Color.parseColor("#0284C7"));
-        linePaint.setStrokeWidth(4f);
-        linePaint.setStyle(Paint.Style.STROKE);
 
-        lineFillPaint.setStyle(Paint.Style.FILL);
 
         pointPaint.setColor(Color.parseColor("#0284C7"));
         pointPaint.setStyle(Paint.Style.FILL);
@@ -86,6 +67,14 @@ public class CustomAnalyticsChartView extends View {
             }
         }
         maxVal = (int) (maxVal * 1.25); // headroom for clean top
+        StringBuilder description = new StringBuilder();
+        for (AnalyticsData.DayMetric metric : data) {
+            description.append(metric.getDayLabel()).append(": ").append(metric.isKnown() ?
+                    String.valueOf(metric.getTotal()) : getContext().getString(com.tuankiet.myapplication.R.string.redesign_unknown)).append(". ");
+        }
+        setContentDescription(description);
+        setFocusable(true);
+        labelPaint.setColor(androidx.core.content.ContextCompat.getColor(getContext(), com.tuankiet.myapplication.R.color.text_secondary));
         invalidate();
     }
 
@@ -105,54 +94,43 @@ public class CustomAnalyticsChartView extends View {
         float chartWidth = width - paddingLeft - paddingRight;
         float chartHeight = height - paddingTop - paddingBottom;
 
-        // Draw clean trend line with soft Ocean Blue fill (no noisy Y-axis labels/grid, matching reference)
-        int n = data.size();
-        float stepX = n > 1 ? chartWidth / (n - 1) : chartWidth;
-
-        Path linePath = new Path();
-        Path fillPath = new Path();
-
-        float lastX = paddingLeft;
-        float lastY = paddingTop + chartHeight;
-
-        boolean segment=false,hasPoint=false;
-        for (int i = 0; i < n; i++) {
-            AnalyticsData.DayMetric m = data.get(i);
-            float centerX = paddingLeft + i * stepX;
-
-            float totalRatio = (float) m.getTotal() / Math.max(1,maxVal);
-            float totalY = paddingTop + chartHeight - (chartHeight * Math.min(1.0f, totalRatio));
-
-            if(m.isKnown()) {
-                if(!segment) {linePath.moveTo(centerX,totalY);segment=true;}
-                else linePath.lineTo(centerX,totalY);
-                lastX=centerX;lastY=totalY;hasPoint=true;
-                canvas.drawCircle(centerX,totalY,dpToPx(3),pointPaint);
-            } else segment=false; // A missing measurement is a gap, not a zero reading.
-
-            // Day label (highlight last day CN with primary pill)
-            labelPaint.setTextAlign(Paint.Align.CENTER);
-            if (i == n - 1) {
-                RectF pillRect = new RectF(centerX - dpToPx(22), height - dpToPx(22), centerX + dpToPx(22), height - dpToPx(6));
-                canvas.drawRoundRect(pillRect, dpToPx(8), dpToPx(8), pointPaint);
-                Paint pillTextPaint = new Paint(labelPaint);
-                pillTextPaint.setColor(Color.WHITE);
-                pillTextPaint.setFakeBoldText(true);
-                canvas.drawText(m.getDayLabel(), centerX, height - dpToPx(10), pillTextPaint);
-            } else {
-                canvas.drawText(m.getDayLabel(), centerX, height - dpToPx(10), labelPaint);
+        int count = data.size();
+        float slot = chartWidth / count;
+        for (int i = 0; i < count; i++) {
+            AnalyticsData.DayMetric metric = data.get(i);
+            float x = paddingLeft + (i + 0.5f) * slot;
+            if (metric.isKnown()) {
+                float barHeight = chartHeight * metric.getTotal() / Math.max(1, maxVal);
+                pointPaint.setColor(androidx.core.content.ContextCompat.getColor(getContext(),
+                        i == selectedIndex ? com.tuankiet.myapplication.R.color.primary :
+                                com.tuankiet.myapplication.R.color.primary_light));
+                canvas.drawRoundRect(x - slot * .35f, paddingTop + chartHeight - barHeight,
+                        x + slot * .35f, paddingTop + chartHeight, dpToPx(3), dpToPx(3), pointPaint);
+                canvas.drawText(String.valueOf(metric.getTotal()), x,
+                        Math.max(paddingTop + spToPx(12), paddingTop + chartHeight - barHeight - dpToPx(6)), labelPaint);
             }
+            canvas.drawText(metric.getDayLabel(), x, height - dpToPx(8), labelPaint);
         }
-
-        canvas.drawPath(linePath, linePaint);
-        if(!hasPoint)return;
-
-        // White-bordered end dot
-        Paint haloPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        haloPaint.setColor(Color.WHITE);
-        canvas.drawCircle(lastX, lastY, dpToPx(6), haloPaint);
-        canvas.drawCircle(lastX, lastY, dpToPx(4.2f), pointPaint);
     }
+
+    @Override
+    public boolean onTouchEvent(android.view.MotionEvent event) {
+        if (data.isEmpty()) return false;
+        if (event.getAction() == android.view.MotionEvent.ACTION_UP) {
+            float slot = (getWidth() - dpToPx(56)) / data.size();
+            selectedIndex = Math.max(0, Math.min(data.size() - 1, (int)((event.getX() - dpToPx(28)) / slot)));
+            AnalyticsData.DayMetric metric = data.get(selectedIndex);
+            String description = metric.getDayLabel() + ": " + (metric.isKnown() ?
+                    String.valueOf(metric.getTotal()) : getContext().getString(com.tuankiet.myapplication.R.string.redesign_unknown));
+            setContentDescription(description);
+            announceForAccessibility(description);
+            performClick();
+            invalidate();
+        }
+        return true;
+    }
+
+    @Override public boolean performClick() { super.performClick(); return true; }
 
     private float dpToPx(float dp) {
         return dp * getResources().getDisplayMetrics().density;

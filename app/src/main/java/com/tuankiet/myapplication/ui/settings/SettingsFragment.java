@@ -36,6 +36,19 @@ public class SettingsFragment extends Fragment {
     private final android.os.Handler usageHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private int usageVersion;
 
+    public boolean handleBackRequested() { return false; }
+
+    void showSettingsRoute(int route) {
+        if (binding == null) return;
+        binding.settingsIndex.setVisibility(View.GONE);
+        binding.settingsBack.setVisibility(View.GONE);
+        binding.settingsSection0.setVisibility(View.VISIBLE);
+        binding.settingsSection1.setVisibility(View.VISIBLE);
+        binding.settingsSection2.setVisibility(View.VISIBLE);
+        binding.settingsSection3.setVisibility(View.VISIBLE);
+        binding.advancedUsage.setVisibility(View.VISIBLE);
+        binding.btnToggleAdvanced.setVisibility(View.GONE);
+    }
 
     @Nullable
     @Override
@@ -50,6 +63,16 @@ public class SettingsFragment extends Fragment {
         prefManager = SecurePreferenceManager.getInstance(requireContext());
         repository = MockDataRepository.getInstance(requireContext());
 
+        if (getResources().getConfiguration().screenWidthDp < 360 ||
+                getResources().getConfiguration().fontScale > 1.3f) {
+            binding.rgProvider.setOrientation(android.widget.LinearLayout.VERTICAL);
+            for (int i = 0; i < binding.rgProvider.getChildCount(); i++) {
+                View provider = binding.rgProvider.getChildAt(i);
+                provider.setLayoutParams(new android.widget.RadioGroup.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                provider.setMinimumHeight((int) (48 * getResources().getDisplayMetrics().density));
+            }
+        }
         apiSettings = new ApiSettingsController(this, binding, prefManager);
         loadSettings();
         setupListeners();
@@ -67,6 +90,9 @@ public class SettingsFragment extends Fragment {
                 binding.tvBudgetStatus.setText(R.string.f78_invalid_budget);
             }
         });
+        binding.settingsRouteLogs.setOnClickListener(v ->
+                com.tuankiet.myapplication.ui.logs.AgentLogsBottomSheet.show(requireContext(), getLayoutInflater()));
+        showSettingsRoute(-1);
     }
 
     public void loadSettings() {

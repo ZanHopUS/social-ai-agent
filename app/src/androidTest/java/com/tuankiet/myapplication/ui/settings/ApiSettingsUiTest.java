@@ -54,7 +54,7 @@ public class ApiSettingsUiTest {
             scenario.onActivity(activity->{
                 activity.navigateToTab(R.id.nav_settings);activity.getSupportFragmentManager().executePendingTransactions();
                 ((RadioButton)activity.findViewById(R.id.rbGroq)).performClick();
-                activity.findViewById(R.id.btnToggleAdvanced).performClick();
+
                 Spinner image=activity.findViewById(R.id.spnModelImage);
                 assertTrue(image.isShown());
                 assertTrue(activity.findViewById(R.id.spnModelComment).isShown());
@@ -105,10 +105,10 @@ public class ApiSettingsUiTest {
                 activity.navigateToTab(R.id.nav_settings);
                 activity.getSupportFragmentManager().executePendingTransactions();
                 assertEquals(android.view.View.VISIBLE, activity.findViewById(R.id.advancedModels).getVisibility());
-                assertEquals(android.view.View.GONE, activity.findViewById(R.id.advancedUsage).getVisibility());
-                activity.findViewById(R.id.btnToggleAdvanced).performClick();
+                assertEquals(android.view.View.VISIBLE, activity.findViewById(R.id.advancedUsage).getVisibility());
+
                 assertEquals(android.view.View.VISIBLE, activity.findViewById(R.id.advancedModels).getVisibility());
-                activity.findViewById(R.id.btnToggleAdvanced).performClick();
+
                 ((RadioButton)activity.findViewById(R.id.rbGroq)).performClick();
                 Spinner model = activity.findViewById(R.id.spnModelPost);
                 assertTrue(model.getCount() >= 3);

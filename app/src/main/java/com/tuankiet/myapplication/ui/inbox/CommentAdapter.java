@@ -84,27 +84,27 @@ public class CommentAdapter extends RecyclerView.Adapter<CommentAdapter.CommentV
 
         if (CommentItem.CATEGORY_PRAISE.equalsIgnoreCase(cat)) {
             badge.setText(badge.getContext().getString(com.tuankiet.myapplication.R.string.badge_praise));
-            badge.setTextColor(Color.parseColor("#0D9488"));
-            badge.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#CCFBF1")));
+            badge.setTextColor(androidx.core.content.ContextCompat.getColor(badge.getContext(), com.tuankiet.myapplication.R.color.status_green));
+            badge.setBackgroundTintList(ColorStateList.valueOf(androidx.core.content.ContextCompat.getColor(badge.getContext(), com.tuankiet.myapplication.R.color.status_green_bg)));
         } else if (CommentItem.CATEGORY_QUESTION.equalsIgnoreCase(cat)) {
             String label = (item.isFaq() && !item.hasPersonalInfo() && !CommentSafetyPolicy.containsPersonalInfo(item.getContent()))
                     ? badge.getContext().getString(com.tuankiet.myapplication.R.string.message_question_faq)
                     : badge.getContext().getString(com.tuankiet.myapplication.R.string.message_question);
             badge.setText(label);
-            badge.setTextColor(Color.parseColor("#0369A1"));
-            badge.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#E0F2FE")));
+            badge.setTextColor(androidx.core.content.ContextCompat.getColor(badge.getContext(), com.tuankiet.myapplication.R.color.primary_dark));
+            badge.setBackgroundTintList(ColorStateList.valueOf(androidx.core.content.ContextCompat.getColor(badge.getContext(), com.tuankiet.myapplication.R.color.primary_light)));
         } else if (CommentItem.CATEGORY_SUGGESTION.equalsIgnoreCase(cat)) {
             badge.setText(badge.getContext().getString(com.tuankiet.myapplication.R.string.message_suggestion));
-            badge.setTextColor(Color.parseColor("#6D28D9"));
-            badge.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#EDE9FE")));
+            badge.setTextColor(androidx.core.content.ContextCompat.getColor(badge.getContext(), com.tuankiet.myapplication.R.color.status_purple));
+            badge.setBackgroundTintList(ColorStateList.valueOf(androidx.core.content.ContextCompat.getColor(badge.getContext(), com.tuankiet.myapplication.R.color.status_purple_bg)));
         } else if (CommentItem.CATEGORY_NEGATIVE.equalsIgnoreCase(cat)) {
             badge.setText(badge.getContext().getString(com.tuankiet.myapplication.R.string.message_negative));
-            badge.setTextColor(Color.parseColor("#E11D48"));
-            badge.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FFE4E6")));
+            badge.setTextColor(androidx.core.content.ContextCompat.getColor(badge.getContext(), com.tuankiet.myapplication.R.color.status_red));
+            badge.setBackgroundTintList(ColorStateList.valueOf(androidx.core.content.ContextCompat.getColor(badge.getContext(), com.tuankiet.myapplication.R.color.status_red_bg)));
         } else {
             badge.setText("Spam");
-            badge.setTextColor(Color.parseColor("#78716C"));
-            badge.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#F3EFE7")));
+            badge.setTextColor(androidx.core.content.ContextCompat.getColor(badge.getContext(), com.tuankiet.myapplication.R.color.text_secondary));
+            badge.setBackgroundTintList(ColorStateList.valueOf(androidx.core.content.ContextCompat.getColor(badge.getContext(), com.tuankiet.myapplication.R.color.bg_soft_alt)));
         }
     }
 
@@ -203,7 +203,11 @@ public class CommentAdapter extends RecyclerView.Adapter<CommentAdapter.CommentV
             String postTitle = item.getPostTitle() != null ? item.getPostTitle() : binding.getRoot().getContext().getString(com.tuankiet.myapplication.R.string.message_post_4);
             binding.tvPostContextTitle.setText(binding.getRoot().getContext().getString(com.tuankiet.myapplication.R.string.message_post) + postTitle);
             binding.tvAuthorName.setText(item.getAuthorName());
-            binding.tvAuthorAvatar.setText(item.getAuthorInitial());
+            String author = String.valueOf(binding.tvAuthorName.getText()).trim();
+            binding.tvAuthorAvatar.setText(author.isEmpty() ? "" :
+                    new String(Character.toChars(author.codePointAt(0))).toUpperCase(java.util.Locale.getDefault()));
+
+
             binding.tvCommentTime.setText("• " + localizeTimeAgo(binding.getRoot().getContext(), item.getTimeAgo()));
             binding.tvCommentContent.setText(item.getContent());
 
@@ -214,27 +218,28 @@ public class CommentAdapter extends RecyclerView.Adapter<CommentAdapter.CommentV
             binding.tvReplyStatusBadge.setBackground(null);
             if (item.isAnswered()) {
                 binding.tvReplyStatusBadge.setText(item.isAutoReplied() ? binding.getRoot().getContext().getString(com.tuankiet.myapplication.R.string.message_replied_automatically) : binding.getRoot().getContext().getString(com.tuankiet.myapplication.R.string.filter_status_answered));
-                binding.tvReplyStatusBadge.setTextColor(Color.parseColor("#0D9488"));
+                binding.tvReplyStatusBadge.setTextColor(androidx.core.content.ContextCompat.getColor(binding.getRoot().getContext(), com.tuankiet.myapplication.R.color.status_green));
                 binding.tvTapHint.setText(binding.getRoot().getContext().getString(com.tuankiet.myapplication.R.string.message_view_reply));
             } else {
                 binding.tvReplyStatusBadge.setText(binding.getRoot().getContext().getString(com.tuankiet.myapplication.R.string.filter_status_unanswered));
-                binding.tvReplyStatusBadge.setTextColor(Color.parseColor("#D97706"));
-                binding.tvTapHint.setText(binding.getRoot().getContext().getString(com.tuankiet.myapplication.R.string.ui_tap_to_review_and_reply));
+                binding.tvReplyStatusBadge.setTextColor(androidx.core.content.ContextCompat.getColor(binding.getRoot().getContext(), com.tuankiet.myapplication.R.color.status_amber));
+                binding.tvTapHint.setText(binding.getRoot().getContext().getString(com.tuankiet.myapplication.R.string.fix_reply_action));
             }
 
             // AI Confidence Meta
             int confidencePct = (int) Math.round(item.getAiConfidence() * 100.0);
             if (item.getAiConfidence() < CommentSafetyPolicy.MIN_AUTO_REPLY_CONFIDENCE) {
                 binding.tvConfidenceMeta.setText(binding.getRoot().getContext().getString(com.tuankiet.myapplication.R.string.message_ai_confidence_is_low) + confidencePct + "%)");
-                binding.tvConfidenceMeta.setTextColor(Color.parseColor("#D97706"));
+                binding.tvConfidenceMeta.setTextColor(androidx.core.content.ContextCompat.getColor(binding.getRoot().getContext(), com.tuankiet.myapplication.R.color.status_amber));
             } else {
                 binding.tvConfidenceMeta.setText("• AI " + confidencePct + "%");
-                binding.tvConfidenceMeta.setTextColor(Color.parseColor("#8C837A"));
+                binding.tvConfidenceMeta.setTextColor(androidx.core.content.ContextCompat.getColor(binding.getRoot().getContext(), com.tuankiet.myapplication.R.color.text_muted));
             }
 
             // Safety Warning Banner (Negative / Spam / PII / Low AI Confidence)
             if (CommentSafetyPolicy.shouldShowSafetyAlert(item)) {
-                binding.layoutAlertWarning.setVisibility(View.VISIBLE);
+                binding.layoutAlertWarning.setVisibility(View.GONE);
+                binding.tvReplyStatusBadge.setText(com.tuankiet.myapplication.R.string.fix_needs_review);
                 binding.tvAlertWarningText.setText(localizeSafetyBanner(binding.getRoot().getContext(), item));
             } else {
                 binding.layoutAlertWarning.setVisibility(View.GONE);

@@ -1,135 +1,22 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
-    android:orientation="vertical">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="12dp">
-
-        <!-- Row 1: Title + Status Pill (matching Ảnh 2) -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/tvTopicTitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:layout_weight="1"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textColor="@color/text_primary"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                tools:text="AI Agent trong giáo dục" />
-
-            <TextView
-                android:id="@+id/tvStatusBadge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_soft_pill"
-                android:backgroundTint="@color/status_green_bg"
-                android:paddingHorizontal="7dp"
-                android:paddingVertical="2dp"
-                android:text="@string/ui_published_2"
-                android:textColor="@color/status_green"
-                android:textSize="10sp"
-                android:textStyle="bold" />
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="?attr/selectableItemBackground" android:orientation="vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+            <TextView android:id="@+id/tvTopicTitle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginEnd="8dp" android:layout_weight="1" android:ellipsize="end" android:maxLines="2" android:textColor="@color/text_primary" android:textSize="16sp" android:textStyle="bold" tools:text="AI Agent trong giáo dục" />
+            <TextView android:id="@+id/tvStatusBadge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/bg_soft_pill" android:backgroundTint="@color/status_green_bg" android:paddingHorizontal="7dp" android:paddingVertical="2dp" android:text="@string/ui_published_2" android:textColor="@color/status_green" android:textSize="13sp" android:textStyle="bold" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnDraftMenu" android:layout_width="48dp" android:layout_height="48dp" android:text="⋮" android:textSize="20sp" android:contentDescription="@string/fix_draft_actions" android:textColor="@color/text_primary" app:backgroundTint="@color/card_bg" android:padding="0dp" android:minWidth="0dp" android:insetTop="0dp" android:insetBottom="0dp" />
         </LinearLayout>
-
-        <!-- Row 2: Short Snippet -->
-        <TextView
-            android:id="@+id/tvContentSnippet"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:textColor="@color/text_secondary"
-            android:textSize="11sp"
-            tools:text="Ứng dụng Multi-Agent tự động hoá lập kế hoạch nội dung..." />
-
-        <!-- Row 3: Metrics (Per-channel Likes, Comments, Shares — clean without junk emojis) -->
-        <TextView
-            android:id="@+id/tvMetrics"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:textColor="@color/text_secondary"
-            android:textSize="11sp"
-            tools:text="FB: 34 thích · 2 bình luận" />
-
-        <!-- Row 3: Per-channel status & Quick open original URL buttons -->
-        <LinearLayout
-            android:id="@+id/layoutPostFooter"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:visibility="gone">
-
-            <TextView
-                android:id="@+id/tvChannelStatus"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textColor="@color/text_secondary"
-                android:textSize="10sp"
-                tools:text="FB: Đã đăng • Threads: Đang chờ" />
-
-            <TextView
-                android:id="@+id/btnOpenFbUrl"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:background="@drawable/bg_soft_pill"
-                android:backgroundTint="#EFF6FF"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="3dp"
-                android:text="Facebook"
-                android:textColor="#1877F2"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-
-            <TextView
-                android:id="@+id/btnOpenThreadsUrl"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:background="@drawable/bg_soft_pill"
-                android:backgroundTint="#F3F4F6"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="3dp"
-                android:text="Threads"
-                android:textColor="#111827"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
+        <TextView android:id="@+id/tvContentSnippet" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:ellipsize="end" android:maxLines="2" android:textColor="@color/text_secondary" android:textSize="13sp" tools:text="Ứng dụng Multi-Agent tự động hoá lập kế hoạch nội dung..." />
+        <TextView android:id="@+id/tvMetrics" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textColor="@color/text_secondary" android:textSize="13sp" tools:text="FB: 34 thích · 2 bình luận" />
+        <LinearLayout android:id="@+id/layoutPostFooter" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center_vertical" android:orientation="horizontal" android:visibility="gone">
+            <TextView android:id="@+id/tvChannelStatus" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:maxLines="1" android:textColor="@color/text_secondary" android:textSize="13sp" tools:text="FB: Đã đăng • Threads: Đang chờ" />
+            <TextView android:id="@+id/btnOpenFbUrl" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:background="@drawable/bg_soft_pill" android:backgroundTint="#EFF6FF" android:paddingHorizontal="10dp" android:paddingVertical="3dp" android:text="Facebook" android:textColor="#1877F2" android:textSize="13sp" android:textStyle="bold" android:visibility="gone" />
+            <TextView android:id="@+id/btnOpenThreadsUrl" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:background="@drawable/bg_soft_pill" android:backgroundTint="#F3F4F6" android:paddingHorizontal="10dp" android:paddingVertical="3dp" android:text="Threads" android:textColor="#111827" android:textSize="13sp" android:textStyle="bold" android:visibility="gone" />
         </LinearLayout>
-
-        <!-- Hidden legacy bound views preserved for PostAdapter -->
         <TextView android:id="@+id/tvToneBadge" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
         <ImageView android:id="@+id/ivFbIcon" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
         <ImageView android:id="@+id/ivThreadsIcon" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
         <TextView android:id="@+id/tvDate" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
     </LinearLayout>
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginHorizontal="16dp"
-        android:background="@color/divider" />
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginHorizontal="16dp" android:background="@color/divider" />
 </LinearLayout>

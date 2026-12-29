@@ -68,6 +68,43 @@ public class ChannelDetailDialogFragment extends DialogFragment {
         setupListeners();
     }
 
+    @Override public void onStart() {
+        super.onStart();
+        if (getDialog() == null || getDialog().getWindow() == null) return;
+        android.util.DisplayMetrics metrics = getResources().getDisplayMetrics();
+        int margin = (int) (24 * metrics.density);
+        int width = Math.min(metrics.widthPixels - margin * 2, (int) (520 * metrics.density));
+        int maxHeight = (int) (metrics.heightPixels * 0.85f);
+        // Keep action labels whole when accessibility fonts cannot fit two columns.
+        android.widget.TextView[] actions = {binding.btnDetailRefreshToken, binding.btnDetailOAuth,
+                binding.btnDetailDisconnect, binding.btnDetailClose};
+        int contentWidth = width - binding.getRoot().getPaddingLeft() - binding.getRoot().getPaddingRight();
+        int columnWidth = (contentWidth - (int) (12 * metrics.density)) / 2;
+        boolean stackActions = false;
+        for (android.widget.TextView action : actions) {
+            float labelWidth = action.getPaint().measureText(action.getText().toString());
+            if (labelWidth + action.getCompoundPaddingLeft() + action.getCompoundPaddingRight() > columnWidth)
+                stackActions = true;
+        }
+        if (stackActions) {
+            for (android.widget.TextView action : actions) {
+                android.widget.LinearLayout row = (android.widget.LinearLayout) action.getParent();
+                row.setOrientation(android.widget.LinearLayout.VERTICAL);
+                android.widget.LinearLayout.LayoutParams params = (android.widget.LinearLayout.LayoutParams) action.getLayoutParams();
+                params.width = ViewGroup.LayoutParams.MATCH_PARENT;
+                params.weight = 0;
+                params.setMarginStart(0);
+                params.setMarginEnd(0);
+                params.topMargin = row.indexOfChild(action) == 0 ? 0 : (int) (8 * metrics.density);
+                action.setLayoutParams(params);
+            }
+        }
+        binding.getRoot().measure(
+                View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(maxHeight, View.MeasureSpec.AT_MOST));
+        getDialog().getWindow().setLayout(width, Math.min(maxHeight, binding.getRoot().getMeasuredHeight()));
+    }
+
     private void loadAccountData() {
         if (binding == null || getContext() == null) return;
 
@@ -108,25 +145,25 @@ public class ChannelDetailDialogFragment extends DialogFragment {
             binding.tvCapAnalytics.setText(getString(com.tuankiet.myapplication.R.string.message_get_original_post_links_and_engagement_metrics));
         }
 
-        boolean dbConnected = target != null && target.isConnected();
-        boolean isConnected = prefs.isChannelEffectivelyConnected(platform, dbConnected);
-        binding.tvDetailStatusBadge.setText(isConnected ? getString(com.tuankiet.myapplication.R.string.ui_connected) : getString(com.tuankiet.myapplication.R.string.message_not_connected));
-        binding.tvDetailStatusBadge.setTextColor(getResources().getColor(isConnected ? R.color.status_green : R.color.text_muted));
+        int status = com.tuankiet.myapplication.ui.common.ChannelConnectionUiState.statusResource(prefs, platform);
+        binding.tvDetailStatusBadge.setText(status);
+        binding.tvDetailStatusBadge.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.text_secondary));
         binding.tvDetailStatusBadge.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                isConnected ? 0xFFE6F4EA : 0xFFF1F5F9
-        ));
-
-        String statusMsg;
-        if (hasDedicatedFbPageToken && isConnected && (target == null || !target.isConnected() || target.getStatusMessage() == null)) {
-            statusMsg = getString(com.tuankiet.myapplication.R.string.message_account_connected);
-        } else if (target != null && target.getStatusMessage() != null) {
-            statusMsg = target.getStatusMessage();
-        } else {
-            statusMsg = isConnected
-                    ? getString(com.tuankiet.myapplication.R.string.message_account_connected)
-                    : getString(com.tuankiet.myapplication.R.string.message_connection_not_configured);
+                androidx.core.content.ContextCompat.getColor(requireContext(), R.color.bg_soft_fill)));
+        String name = platform == SocialPlatform.FACEBOOK ? prefs.getFacebookPageName() : prefs.getThreadsUsername();
+        binding.tvDetailAccountName.setText(name == null || name.trim().isEmpty() ?
+                platform.getDisplayName() : name);
+        binding.tvDetailHandle.setText(platform == SocialPlatform.FACEBOOK ?
+                getString(R.string.message_no_page_id_connected) : getString(R.string.message_no_username_connected));
+        if (status != R.string.message_not_connected) {
+            String identity = platform == SocialPlatform.FACEBOOK ? prefs.getFacebookPageId() : prefs.getThreadsUsername();
+            if (identity != null && !identity.trim().isEmpty()) binding.tvDetailHandle.setText(identity);
         }
-        binding.tvDetailStatusMessage.setText(statusMsg);
+        binding.tvDetailStatusMessage.setText(status == R.string.message_not_connected ?
+                R.string.message_connection_not_configured : status);
+        binding.btnDetailRefreshToken.setEnabled(status != R.string.message_not_connected);
+        binding.btnDetailDisconnect.setEnabled(status != R.string.message_not_connected);
+
     }
 
     private void setupListeners() {

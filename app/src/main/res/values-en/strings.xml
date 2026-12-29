@@ -1,16 +1,12 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">SocialAI</string>
     <string name="app_tagline">Mobile AI Agent Social Media Management</string>
-
-    <!-- Navigation -->
     <string name="nav_home">Home</string>
-    <string name="nav_create">AI Studio</string>
+    <string name="nav_create">Create</string>
     <string name="nav_inbox">Inbox</string>
     <string name="nav_analytics">Analytics</string>
     <string name="nav_settings">Settings</string>
-
-    <!-- Home Screen -->
     <string name="home_title">SocialAI Studio</string>
     <string name="home_subtitle">Your AI personal brand assistant</string>
     <string name="connected_channels">Active Channels</string>
@@ -21,8 +17,6 @@
     <string name="recent_posts">Recent Posts</string>
     <string name="view_all">View All</string>
     <string name="btn_create_post">Create Post with AI</string>
-
-    <!-- Create Post Screen -->
     <string name="create_title">AI Content Studio</string>
     <string name="create_step1">Step 1: Idea Input</string>
     <string name="create_step2">Step 2: AI Pipeline</string>
@@ -43,8 +37,6 @@
     <string name="btn_cancel">Cancel</string>
     <string name="btn_publish">Publish Now</string>
     <string name="btn_save_draft">Save Offline Draft</string>
-
-    <!-- Inbox Screen -->
     <string name="inbox_title">Interaction Inbox</string>
     <string name="inbox_subtitle">Gather feedback from Facebook &amp; Threads</string>
     <string name="filter_all">All</string>
@@ -64,8 +56,6 @@
     <string name="safety_alert_msg">This comment shows negative sentiment or brand risk. Auto-reply has been locked to prevent misinformation. Please review and reply manually.</string>
     <string name="btn_send_reply">Send Reply</string>
     <string name="sync_status_auto">Automatic background sync</string>
-
-    <!-- Analytics Screen -->
     <string name="analytics_title">Growth Analytics</string>
     <string name="analytics_subtitle">Performance from synced data</string>
     <string name="total_reach">Total Reach</string>
@@ -83,8 +73,6 @@
     <string name="top_performing_post_header">Top Performing Post</string>
     <string name="ai_weekly_report">AI Weekly Summary Report</string>
     <string name="next_week_advice_header">AI Recommendations for Next Week</string>
-
-    <!-- Settings &amp; Dialogs -->
     <string name="settings_title">Settings &amp; BYOK</string>
     <string name="settings_channels">Social Media Accounts</string>
     <string name="settings_llm">LLM Configuration (BYOK)</string>
@@ -183,10 +171,10 @@
     <string name="ui_top_posts_and_recommendations">Top posts and recommendations</string>
     <string name="ui_create_post">Create post</string>
     <string name="ui_logs">Logs</string>
-    <string name="ui_step_1_3">Step 1/3</string>
-    <string name="ui_1_brief">1. Brief</string>
-    <string name="ui_2_ai_writing">2. AI writing</string>
-    <string name="ui_3_review">3. Review</string>
+    <string name="ui_step_1_3">1/2</string>
+    <string name="ui_1_brief">Brief</string>
+    <string name="ui_2_ai_writing">Writing</string>
+    <string name="ui_3_review">Review</string>
     <string name="ui_post_topic">Post topic</string>
     <string name="ui_mobile_tips">+ Mobile tips</string>
     <string name="ui_tone_and_language">Tone and language</string>
@@ -430,10 +418,10 @@
     <string name="message_share_socialai_post_to" formatted="false">Share SocialAI post to:</string>
     <string name="message_selected_text" formatted="false">selected text</string>
     <string name="message_post_3" formatted="false">post (</string>
-    <string name="message_ai_is_processing" formatted="false">AI is processing &quot;</string>
-    <string name="message_updated" formatted="false">" updated &quot;"</string>
-    <string name="message_updated_2" formatted="false">Updated &quot;</string>
-    <string name="message_demo_mode" formatted="false">&quot; (Demo mode)</string>
+    <string name="message_ai_is_processing" formatted="false">AI is processing "</string>
+    <string name="message_updated" formatted="false">" updated ""</string>
+    <string name="message_updated_2" formatted="false">Updated "</string>
+    <string name="message_demo_mode" formatted="false">" (Demo mode)</string>
     <string name="message_new_ai_illustration_generated" formatted="false">New AI illustration generated.</string>
     <string name="message_new_illustration_created" formatted="false">New illustration created (</string>
     <string name="message_image_prompt_2" formatted="false">"Image prompt: "</string>
@@ -505,8 +493,8 @@
     <string name="message_post_preview" formatted="false">Post preview</string>
     <string name="message_no_image_prompt_yet_tap_generate_image_again_to_create_one" formatted="false">No image prompt yet — tap Generate image again to create one.</string>
     <string name="message_post_5" formatted="false">post</string>
-    <string name="message_applied" formatted="false">" applied &quot;"</string>
-    <string name="message_applied_2" formatted="false">Applied &quot;</string>
+    <string name="message_applied" formatted="false">" applied ""</string>
+    <string name="message_applied_2" formatted="false">Applied "</string>
     <string name="message_new_template_illustration_created" formatted="false">New template illustration created (</string>
     <string name="message_have_you_reviewed_and_approved_the_content_and_illustration_for_p" formatted="false">Have you reviewed and approved the content and illustration for publishing?\n\n</string>
     <string name="message_approved_channel" formatted="false">"• Approved channel: "</string>
@@ -542,8 +530,6 @@
     <string name="ui_not_enough_follower_data">No follower data yet</string>
     <string name="message_analytics_updated">Latest analytics synced</string>
     <string name="message_no_real_data_yet">No history data yet</string>
-
-    <!-- QA Polish &amp; i18n strings -->
     <string name="ui_post_detail_title">Post details</string>
     <string name="ui_open_original_post">Open original post</string>
     <string name="ui_status_published">Published</string>
@@ -927,4 +913,62 @@
     <string name="f5_sync_default_fb_post_title">Facebook Page Post</string>
     <string name="f5_sync_just_synced">Just synced</string>
     <string name="f5_sync_default_fb_author">Facebook User</string>
+
+    <string name="redesign_overview">Today’s overview</string>
+    <string name="redesign_view_all">View all</string>
+    <string name="redesign_recent">Show recent</string>
+    <string name="redesign_unknown">No data yet</string>
+    <string name="redesign_back">Back</string>
+    <string name="redesign_settings_language">Language</string>
+    <string name="redesign_settings_social">Social accounts</string>
+    <string name="redesign_settings_api">API providers</string>
+    <string name="redesign_settings_usage">Usage and costs</string>
+    <string name="redesign_settings_logs">Activity logs</string>
+    <string name="redesign_settings_advanced">Demo and advanced</string>
+    <string name="redesign_hooks">Choose an opening</string>
+    <string-array name="redesign_post_filters">
+        <item>All posts</item>
+        <item>Drafts</item>
+        <item>Queue</item>
+        <item>Failed</item>
+    </string-array>
+    <string name="redesign_tone">TONE</string>
+    <string name="redesign_channels">PUBLISH TO</string>
+    <string name="redesign_more_options">More options</string>
+    <string name="redesign_continue">Continue</string>
+    <string name="ui_topic">TOPIC</string>
+    <string name="redesign_publish_selected">API — selected channels</string>
+    <string name="redesign_share">Share with an app</string>
+    <string name="redesign_leave_editor">Leave the editor?</string>
+    <string name="redesign_keep_editing">Keep editing</string>
+    <string name="redesign_discard">Discard changes</string>
+    <string name="redesign_retry_channels">Retry failed channels</string>
+    <string name="redesign_retry_channels_hint">Send the approved version to channels that have not published successfully.</string>
+    <string name="redesign_reconnect">Reconnect required</string>
+    <string name="redesign_credential_saved">Token saved</string>
+    <string name="redesign_no_posts">No posts in this list</string>
+    <string name="redesign_drafts">Drafts</string>
+    <string name="redesign_queue">Publishing queue</string>
+    <string name="fix_disconnect_confirm">Disconnect this channel?</string>
+    <string name="fix_disconnect">Disconnect</string>
+    <string name="fix_new_post">Create new post</string>
+    <string name="fix_continue_editing">Keep editing</string>
+    <string name="fix_draft_actions">Draft actions</string>
+    <string name="fix_delete_draft">Delete draft</string>
+    <string name="fix_delete_draft_confirm">Delete this draft?</string>
+    <string name="fix_by_channel">BY CHANNEL</string>
+    <string name="fix_weekly_engagement">WEEKLY ENGAGEMENT</string>
+    <string name="fix_metrics_info">How metrics are calculated</string>
+    <string name="fix_more_metrics">Followers and top posts</string>
+    <string name="fix_filters">Filters</string>
+    <string name="fix_filter_post">Filter by post…</string>
+    <string name="fix_reply_options">Reply options</string>
+    <string name="fix_auto_reply_title">Auto reply</string>
+    <string name="fix_reply_action">Reply</string>
+    <string name="fix_needs_review">Needs review</string>
+    <string name="fix_save_before_new">Save this draft and create a new post?</string>
+    <string name="fix_save_and_new">Save and create new</string>
+    <string name="fix_auto_reply_enabled">Praise and frequently asked questions</string>
+    <string name="fix_auto_reply_disabled">Off</string>
+    <string name="fix_connect">Connect</string>
 </resources>

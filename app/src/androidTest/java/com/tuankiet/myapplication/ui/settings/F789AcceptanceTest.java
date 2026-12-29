@@ -98,10 +98,9 @@ public class F789AcceptanceTest {
                 activity.navigateToTab(R.id.nav_inbox);activity.getSupportFragmentManager().executePendingTransactions();
                 assertNotNull(activity.findViewById(R.id.rvComments));
                 activity.navigateToTab(R.id.nav_settings);activity.getSupportFragmentManager().executePendingTransactions();
-                // New usage arrives after Settings loaded; expanding stats must read fresh rows.
+                // Returning to Settings must refresh usage that arrived while another tab was open.
                 laterUsage.timestamp=System.currentTimeMillis();laterUsage.inputTokens=8L;laterUsage.outputTokens=3L;laterUsage.totalTokens=11L;
                 helper.insertUsage(laterUsage);
-                activity.findViewById(R.id.btnToggleAdvanced).performClick();
             });
             java.util.concurrent.atomic.AtomicBoolean usageReady = new java.util.concurrent.atomic.AtomicBoolean();
             for (int attempt = 0; attempt < 100 && !usageReady.get(); attempt++) {

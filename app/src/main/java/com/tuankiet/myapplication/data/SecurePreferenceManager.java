@@ -598,6 +598,10 @@ public class SecurePreferenceManager {
                 .apply();
     }
 
+    public boolean hasSavedFacebookPageToken() {
+        return !prefs.getString(KEY_FB_PAGE_TOKEN, "").isEmpty();
+    }
+
     public String getFacebookPageToken() {
         String stored = prefs.getString(KEY_FB_PAGE_TOKEN, "");
         if (!stored.isEmpty()) {
@@ -655,9 +659,6 @@ public class SecurePreferenceManager {
         if (tokens < 0 || cost == null || cost.signum() < 0) throw new IllegalArgumentException("Invalid budget");
         prefs.edit().putLong("f78_daily_token_limit", tokens)
                 .putString("f78_monthly_cost_limit", cost.toPlainString()).apply();
-    }
-    public boolean hasSavedFacebookPageToken() {
-        return !prefs.getString(KEY_FB_PAGE_TOKEN, "").isEmpty();
     }
 
 }

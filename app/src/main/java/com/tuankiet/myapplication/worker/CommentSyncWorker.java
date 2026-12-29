@@ -118,7 +118,7 @@ public class CommentSyncWorker extends Worker {
         }
 
         // 2. Chế độ Demo (chưa cấu hình Token thật) -> Sinh tương tác Facebook & Threads và chạy qua AI Classifier + Policy thật
-        return runDemoSyncWithAiPipeline(context, prefs, autoReplyEnabled);
+        return Result.success();
     }
 
     private static Context resolveLocalizedContext(Context base) {
