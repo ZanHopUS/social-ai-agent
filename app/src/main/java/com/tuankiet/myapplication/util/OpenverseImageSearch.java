@@ -20,7 +20,7 @@ public final class OpenverseImageSearch {
         OkHttpClient client=transport.newBuilder().callTimeout(Math.max(1,Math.min(8000,timeout)),TimeUnit.MILLISECONDS).build();
         WebImageSearch.Result result=new WebImageSearch.Result();
         try(Response response=client.newCall(new Request.Builder().url(url)
-                .header("User-Agent","SocialAI-Android/1.0 (https://github.com/kikimeomeo/social-ai-agent-nhom4)").build()).execute()) {
+                .header("User-Agent","SocialAI-Android/1.0 (https://github.com/ZanHopUS/social-ai-agent)").build()).execute()) {
             if(!response.isSuccessful()||response.body()==null) {
                 result.attempts.add("openverse:http_"+response.code());return result;
             }

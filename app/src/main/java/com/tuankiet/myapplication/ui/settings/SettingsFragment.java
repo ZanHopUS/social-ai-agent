@@ -19,16 +19,15 @@ import com.tuankiet.myapplication.databinding.FragmentSettingsBinding;
 import com.tuankiet.myapplication.model.LLMConfig;
 import com.tuankiet.myapplication.model.SocialAccount;
 import com.tuankiet.myapplication.model.SocialPlatform;
-import com.tuankiet.myapplication.repository.MockDataRepository;
+import com.tuankiet.myapplication.repository.SocialRepository;
 
 import java.util.List;
-import java.util.Locale;
 
 public class SettingsFragment extends Fragment {
 
     private FragmentSettingsBinding binding;
     private SecurePreferenceManager prefManager;
-    private MockDataRepository repository;
+    private SocialRepository repository;
     private ApiSettingsController apiSettings;
     private boolean updatingAccountUi = false;
     private String lastFbToken, lastThreadsToken;
@@ -61,7 +60,7 @@ public class SettingsFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         prefManager = SecurePreferenceManager.getInstance(requireContext());
-        repository = MockDataRepository.getInstance(requireContext());
+        repository = SocialRepository.getInstance(requireContext());
 
         if (getResources().getConfiguration().screenWidthDp < 360 ||
                 getResources().getConfiguration().fontScale > 1.3f) {

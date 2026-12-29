@@ -22,10 +22,8 @@ import com.tuankiet.myapplication.agent.AIAgentOrchestrator;
 import com.tuankiet.myapplication.agent.CommentSafetyPolicy;
 import com.tuankiet.myapplication.data.DatabaseHelper;
 import com.tuankiet.myapplication.data.SecurePreferenceManager;
-import com.tuankiet.myapplication.model.AnalyticsData;
 import com.tuankiet.myapplication.model.CommentItem;
 import com.tuankiet.myapplication.model.SocialPlatform;
-import com.tuankiet.myapplication.repository.MockDataRepository;
 
 import java.io.File;
 import java.io.FileInputStream;

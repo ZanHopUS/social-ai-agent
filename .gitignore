@@ -9,6 +9,10 @@ local.properties
 # Log/OS Files
 *.log
 
+# Local test galleries and diagnostic screenshots
+/artifacts/
+/fork-*.png
+
 # Android Studio generated files and folders
 captures/
 .externalNativeBuild/

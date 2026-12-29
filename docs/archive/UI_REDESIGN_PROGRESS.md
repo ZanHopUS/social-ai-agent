@@ -1,3 +1,5 @@
+> **Tài liệu lịch sử:** nội dung và kết quả dưới đây thuộc thời điểm ghi nhận; không thay thế [hướng dẫn hiện tại](../DEVELOPMENT.md) hoặc kết quả kiểm thử mới.
+
 # Tiến độ UI redesign
 
 Nhánh `refactor/socialai-ui-ux-redesign`, nền `6daab402b419ebbd415f4c6f2ee127c238846cf7`. Người dùng đã duyệt toàn bộ Master Plan. Tiếp tục working tree hiện tại, giữ dữ liệu đã lưu.

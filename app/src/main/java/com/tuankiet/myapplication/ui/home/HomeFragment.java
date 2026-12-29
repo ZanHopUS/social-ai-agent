@@ -22,7 +22,7 @@ import com.tuankiet.myapplication.model.AnalyticsData;
 import com.tuankiet.myapplication.model.Post;
 import com.tuankiet.myapplication.model.SocialAccount;
 import com.tuankiet.myapplication.model.SocialPlatform;
-import com.tuankiet.myapplication.repository.MockDataRepository;
+import com.tuankiet.myapplication.repository.SocialRepository;
 import com.tuankiet.myapplication.data.DatabaseHelper;
 import com.tuankiet.myapplication.data.SecurePreferenceManager;
 import com.tuankiet.myapplication.ui.preview.PreviewDialogFragment;
@@ -30,7 +30,6 @@ import com.tuankiet.myapplication.util.NetworkUtils;
 import com.tuankiet.myapplication.worker.CommentSyncWorker;
 import com.tuankiet.myapplication.worker.PostPublisherWorker;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
 
@@ -73,7 +72,7 @@ public class HomeFragment extends Fragment {
 
     private FragmentHomeBinding binding;
     private PostAdapter adapter;
-    private MockDataRepository repository;
+    private SocialRepository repository;
     private final ExecutorService metricsExecutor = Executors.newSingleThreadExecutor();
     private int metricsRequest;
 
@@ -88,7 +87,7 @@ public class HomeFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        repository = MockDataRepository.getInstance(requireContext());
+        repository = SocialRepository.getInstance(requireContext());
         setupRecyclerView();
         loadData();
 
@@ -225,7 +224,7 @@ public class HomeFragment extends Fragment {
 
                     loadData();
                     if (workInfo.getState() == WorkInfo.State.SUCCEEDED) {
-                        CommentSyncWorker.scheduleSimulatedSync(requireContext(), 12);
+                        CommentSyncWorker.schedulePostPublishSync(requireContext(), 12);
                         Toast.makeText(getContext(),
                                 getString(com.tuankiet.myapplication.R.string.message_published_successfully) + activePlatform.getShortName() + ")!",
                                 Toast.LENGTH_SHORT).show();

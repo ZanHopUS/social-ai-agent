@@ -1,7 +1,6 @@
 package com.tuankiet.myapplication.ui.inbox;
 
 import android.content.res.ColorStateList;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -35,7 +34,7 @@ import com.tuankiet.myapplication.databinding.DialogReplyCommentBinding;
 import com.tuankiet.myapplication.databinding.FragmentInboxBinding;
 import com.tuankiet.myapplication.model.CommentItem;
 import com.tuankiet.myapplication.model.SocialPlatform;
-import com.tuankiet.myapplication.repository.MockDataRepository;
+import com.tuankiet.myapplication.repository.SocialRepository;
 import com.tuankiet.myapplication.util.AppDialogHelper;
 import com.tuankiet.myapplication.util.RealSocialPublisher;
 import com.tuankiet.myapplication.worker.CommentSyncWorker;
@@ -119,7 +118,7 @@ public class InboxFragment extends Fragment {
 
     private FragmentInboxBinding binding;
     private CommentAdapter adapter;
-    private MockDataRepository repository;
+    private SocialRepository repository;
     private SecurePreferenceManager prefManager;
     private AIAgentOrchestrator orchestrator;
     @Nullable
@@ -151,7 +150,7 @@ public class InboxFragment extends Fragment {
             selectedPost = savedInstanceState.getString("inbox_post", InboxFilterHelper.POST_ALL);
             selectedStatus = savedInstanceState.getString("inbox_status", InboxFilterHelper.STATUS_ALL);
         }
-        repository = MockDataRepository.getInstance(requireContext());
+        repository = SocialRepository.getInstance(requireContext());
         prefManager = SecurePreferenceManager.getInstance(requireContext());
         orchestrator = new AIAgentOrchestrator(requireContext());
 

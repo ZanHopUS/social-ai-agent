@@ -1,3 +1,5 @@
+> **Tài liệu lịch sử:** nội dung và kết quả dưới đây thuộc thời điểm ghi nhận; không thay thế [hướng dẫn hiện tại](../DEVELOPMENT.md) hoặc kết quả kiểm thử mới.
+
 # Checkpoint issue #72
 
 Nhánh `feature/72-weekly-insights-budget-failover`, nền main `6daab40`. Người dùng đã cho phép triển khai, tự kiểm thử, sau đó yêu cầu push và mở PR. PR giữ draft vì phần tích hợp orchestrator còn phụ thuộc #69.

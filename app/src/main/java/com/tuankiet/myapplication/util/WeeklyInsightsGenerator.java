@@ -8,7 +8,7 @@ import com.google.gson.JsonParser;
 import com.tuankiet.myapplication.data.SecurePreferenceManager;
 import com.tuankiet.myapplication.model.AnalyticsData;
 import com.tuankiet.myapplication.model.LLMConfig;
-import com.tuankiet.myapplication.repository.MockDataRepository;
+import com.tuankiet.myapplication.repository.SocialRepository;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -40,12 +40,12 @@ public final class WeeklyInsightsGenerator {
             String key = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date()) + "|" + language + "|" + local + "|" +
                     config.getProvider() + "|" + config.getPostGenerationModel();
             java.util.List<String> accountScope = new java.util.ArrayList<>();
-            for (com.tuankiet.myapplication.model.SocialAccount account : MockDataRepository.getInstance(context).getAccounts())
+            for (com.tuankiet.myapplication.model.SocialAccount account : SocialRepository.getInstance(context).getAccounts())
                 accountScope.add(account.getPlatform() + ":" + account.getId() + ":" + account.isConnected());
             java.util.Collections.sort(accountScope);
             key += "|v2|" + accountScope;
             SharedPreferences cache = context.getSharedPreferences("weekly_insights", Context.MODE_PRIVATE);
-            AnalyticsData data = MockDataRepository.getInstance(context).getAnalyticsData();
+            AnalyticsData data = SocialRepository.getInstance(context).getAnalyticsData();
             java.util.List<AnalyticsData.DayMetric> followerHistory =
                     com.tuankiet.myapplication.data.DatabaseHelper.getInstance(context).getFollowerTrendHistory();
             String signature = data.getWeeklyEngagement() + "|" + data.getFacebookFollowers() + "|" +

@@ -2,9 +2,7 @@ package com.tuankiet.myapplication.repository;
 
 import android.content.Context;
 
-import com.tuankiet.myapplication.agent.CommentSafetyPolicy;
 import com.tuankiet.myapplication.data.DatabaseHelper;
-import com.tuankiet.myapplication.model.AgentLog;
 import com.tuankiet.myapplication.model.AnalyticsData;
 import com.tuankiet.myapplication.model.CommentItem;
 import com.tuankiet.myapplication.model.Post;
@@ -13,29 +11,23 @@ import com.tuankiet.myapplication.model.SocialPlatform;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
-public class MockDataRepository {
+/** Shared access to persisted posts, comments, accounts and analytics. */
+public class SocialRepository {
     private final DatabaseHelper dbHelper;
-    private static MockDataRepository instance;
+    private static SocialRepository instance;
 
-    public static synchronized MockDataRepository getInstance(Context context) {
+    public static synchronized SocialRepository getInstance(Context context) {
         if (instance == null) {
-            instance = new MockDataRepository(context);
+            instance = new SocialRepository(context);
         }
         return instance;
     }
 
-    private MockDataRepository(Context context) {
+    private SocialRepository(Context context) {
         dbHelper = DatabaseHelper.getInstance(context);
 
     }
-
-    public void seedInitialDataIfNeeded() {
-        // Account and follower data are populated by authenticated synchronization.
-    }
-
-
 
     public List<Post> getPosts() {
         return dbHelper.getAllPosts();
@@ -54,8 +46,6 @@ public class MockDataRepository {
             if (insertedId > 0) post.setId(insertedId);
         }
     }
-
-
 
     public List<CommentItem> getComments() {
         return dbHelper.getAllComments();

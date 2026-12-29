@@ -766,18 +766,6 @@
     <string name="f6_reply_question_complex">Hi %1$s, thank you for your detailed question on \"%2$s\". Our admin is checking the specifics and will follow up with an accurate answer shortly!</string>
     <string name="f6_reply_praise_threads">Thanks so much, %1$s, for supporting our post on \"%2$s\"! More practical insights coming soon 🙌</string>
     <string name="f6_reply_praise_fb">Thank you so much, %1$s, for your kind words and interest in \"%2$s\"! Your support motivates our team to keep sharing high-quality content ✨</string>
-    <string name="f6_demo_author_praise">Phan Thanh Tung</string>
-    <string name="f6_demo_comment_praise">Very practical and helpful post for our Marketing team, thank you so much!</string>
-    <string name="f6_demo_author_faq">\@hoanglan.dev</string>
-    <string name="f6_demo_comment_faq">Does the app support a free trial demo and personal Gemini API Key (BYOK)?</string>
-    <string name="f6_demo_author_suggestion">Vu Minh Duc</string>
-    <string name="f6_demo_comment_suggestion">Solid overview! I suggest you should add a real background WorkManager example next.</string>
-    <string name="f6_demo_author_negative">\@hoanghai.critique</string>
-    <string name="f6_demo_comment_negative">This post looks like a bot wrote it, terrible and disappointing quality!</string>
-    <string name="f6_demo_author_pii">Ngoc Mai</string>
-    <string name="f6_demo_comment_pii">I need a custom plan consultation, please contact me at 0987654321 or mai.le@company.vn!</string>
-    <string name="f6_demo_author_spam">\@promo_fast99</string>
-    <string name="f6_demo_comment_spam" formatted="false">Click link bit.ly/spam-promo to claim your 100% free get-rich-quick course now!</string>
 
     <!-- F1/F5 -->
     <string name="f1_disconnect_confirm_title">Disconnect channel?</string>

@@ -1,3 +1,5 @@
+> **Tài liệu lịch sử:** nội dung và kết quả dưới đây thuộc thời điểm ghi nhận; không thay thế [hướng dẫn hiện tại](../DEVELOPMENT.md) hoặc kết quả kiểm thử mới.
+
 # SocialAI Studio — Master Plan thiết kế lại toàn bộ UI/UX
 
 **Trạng thái:** người dùng đã phê duyệt toàn bộ. Đang triển khai và kiểm thử trên nhánh riêng.
@@ -9,8 +11,8 @@
 
 ## Cơ sở khảo sát và quyết định phạm vi
 
-- Nguồn nghiệp vụ: [ProjectRecord.md](../ProjectRecord.md), [README.md](../README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [TEAM_ASSIGNMENT.md](TEAM_ASSIGNMENT.md), tài liệu API, ảnh web và nghiệm thu F789 trong `docs/`.
-- Nguồn thiết kế: sáu PNG gốc từ `files (1).zip`, giữ nguyên byte trong [design-references/ui-redesign](design-references/ui-redesign/). `manifest.json` lưu SHA-256 từng ảnh.
+- Nguồn nghiệp vụ: [ProjectRecord.md](../FEATURES.md), [README.md](../../README.md), [CONTRIBUTING.md](../CONTRIBUTING.md), [TEAM_ASSIGNMENT.md](../CONTRIBUTING.md), tài liệu API, ảnh web và nghiệm thu F789 trong `docs/`.
+- Nguồn thiết kế: sáu PNG gốc từ `files (1).zip`, giữ nguyên byte trong [design-references/ui-redesign](../design-references/ui-redesign). `manifest.json` lưu SHA-256 từng ảnh.
 - Đã xem trực tiếp cả năm ảnh đơn và ảnh tổng hợp; đối chiếu với code UI, layout, tài nguyên, custom view, adapter, dialog, worker/repository liên quan và các regression test hiện có.
 - Có 17 ảnh chụp baseline từ bản `main` ở lần khảo sát trước: năm tab, phần cuộn, cấu hình API/usage, nhật ký, hai kênh, preview và bình luận. Chúng **chưa** bao phủ trạng thái đang soạn và kết quả đăng; phải bổ sung fixture screenshot trong nghiệm thu redesign.
 - Không coi kết quả 101 unit test của **PR73** là kết quả kiểm thử nhánh này. `main` hiện chưa chứa PR73; không cherry-pick cả PR đó để thực hiện redesign.
@@ -395,7 +397,7 @@ flowchart TD
 - `Post.isUserApproved()` chỉ tồn tại trong RAM. Với đường đăng nền, ghi nội dung, ảnh, các kênh, `PENDING_QUEUE` và khóa idempotency ổn định cùng một lần ghi DB sau khi duyệt, rồi mới enqueue. Khôi phục các hàng còn chờ khi app mở lại nếu bị dừng sau lần ghi. Bản đang chờ đăng chỉ đọc. Muốn sửa, tạo nháp riêng và duyệt lại. Worker chỉ xử lý trạng thái đang chờ hoặc lần đang đăng cần phục hồi có khóa khớp. Với hàng cũ đã chờ nhưng thiếu khóa, ghi khóa một lần trước khi xếp lại. Job cũ sai khóa, trỏ nháp hoặc trỏ bài đã kết thúc phải dừng an toàn.
 - Hiện nhánh offline xếp cả job theo bài và job quét toàn bộ. Chỉ job `publish_post_<postId>` được gọi publisher. Job quét cũ còn trong WorkManager chỉ tìm bài đủ điều kiện và xếp việc theo cùng tên với `KEEP`. Home/Create theo dõi công việc thực qua `getWorkInfosForUniqueWorkLiveData` và trạng thái DB của đúng bài/lần duyệt. Bỏ qua lịch sử cũ, kết thúc loading khi job hoàn tất, hủy hoặc lỗi. UUID của request mới có thể bị `KEEP` bỏ qua.
 - Chỉ ghi bàn giao khi mở được ứng dụng hoặc trình chia sẻ. Nếu người dùng quay về, kết quả đăng tại mạng xã hội vẫn chưa xác minh. Khi mất phản hồi sau khi gửi API, giữ trạng thái chưa rõ và yêu cầu kiểm tra trước khi gửi lại nếu nhà cung cấp thiếu cơ chế chống trùng từ xa.
-- Đăng Page qua worker hiện đọc `getFacebookToken()`, còn form API đọc `getFacebookPageToken()`. Dùng cùng cách lấy token Page cho cùng đích. Ca nghiệm thu dùng riêng Page token đã lưu, để trống OAuth token và xác nhận fake publisher nhận đúng credential. [PostPublisherWorker](../app/src/main/java/com/tuankiet/myapplication/worker/PostPublisherWorker.java) · [SecurePreferenceManager](../app/src/main/java/com/tuankiet/myapplication/data/SecurePreferenceManager.java)
+- Đăng Page qua worker hiện đọc `getFacebookToken()`, còn form API đọc `getFacebookPageToken()`. Dùng cùng cách lấy token Page cho cùng đích. Ca nghiệm thu dùng riêng Page token đã lưu, để trống OAuth token và xác nhận fake publisher nhận đúng credential. [PostPublisherWorker](../../app/src/main/java/com/tuankiet/myapplication/worker/PostPublisherWorker.java) · [SecurePreferenceManager](../../app/src/main/java/com/tuankiet/myapplication/data/SecurePreferenceManager.java)
 - Rà ID `cardOptFacebookApi`, `cardOptThreadsApi`, `cardOptOpenFacebook`, `cardOptOpenThreads`, `btnOptShareSystem`; tên hiển thị giải thích rõ cách bàn giao.
 - Giữ form ID/token thủ công nếu đang có người dùng sử dụng; thu gọn mặc định, che token, không tự động kết nối/lưu khi người dùng chưa bấm.
 - Kết quả hiển thị từng kênh và error message; CTA retry chỉ kênh chưa đăng, URL chỉ khi có; không xóa draft/ảnh hoặc reset form trước khi xử lý xong callback.
@@ -446,7 +448,7 @@ flowchart TD
 - Công tắc Demo điều khiển nguồn soạn bài. Bật dùng bản cục bộ. Khi tắt, mở trang API để kiểm tra và lưu cấu hình. Đóng trang giữa chừng giữ nguyên chế độ hiệu lực. Kiểm tra quyền đăng và trả lời độc lập theo trạng thái kết nối từng mạng xã hội.
 - Key đang nhập chỉ nằm trong RAM cho provider hiện tại khi xoay màn hình. Bỏ phần sửa chưa lưu khi đổi provider hoặc process bị hủy. Tắt lưu state tự động của ô key/token, kể cả form đăng thủ công. Khi khôi phục màn hình chỉ nạp lại credential đã lưu qua kho mã hóa.
 - Ba selector model hiện cùng trang. Giữ catalog lọc theo provider, draft/verified/active tách biệt, key che khi đổi provider. Không nạp lại default model đã bị catalog loại bỏ.
-- Tìm ảnh ngay bằng nguyên văn topic khi bắt đầu soạn. Ưu tiên bản dịch tiếng Anh đã kèm trong phản hồi dàn ý. Chỉ gọi model “Dịch từ khóa tìm ảnh” khi cần tiếng Anh và chưa có bản dịch. Ca kiểm thử đếm 0 lần gọi dịch riêng nếu đã có bản dịch dùng được. [AIAgentOrchestrator](../app/src/main/java/com/tuankiet/myapplication/agent/AIAgentOrchestrator.java)
+- Tìm ảnh ngay bằng nguyên văn topic khi bắt đầu soạn. Ưu tiên bản dịch tiếng Anh đã kèm trong phản hồi dàn ý. Chỉ gọi model “Dịch từ khóa tìm ảnh” khi cần tiếng Anh và chưa có bản dịch. Ca kiểm thử đếm 0 lần gọi dịch riêng nếu đã có bản dịch dùng được. [AIAgentOrchestrator](../../app/src/main/java/com/tuankiet/myapplication/agent/AIAgentOrchestrator.java)
 - Usage trình bày ba nhóm: token API ghi nhận; phí API báo; ước tính khi không có phí API. Unknown đếm riêng. API trả $0 và estimate $0 là hai nguồn khác nhau. Không làm tròn che mất phí nhỏ.
 - Mở `AgentLogsBottomSheet` từ Settings và Create. Nên chuyển owner sang DialogFragment hoặc bảo đảm lifecycle/reattach, không cho mở trùng. Log bước là chi tiết kỹ thuật; tổng phí request dựa usage ledger, không cộng double với step log.
 - `AgentLogAdapter` không fallback model `gemini-3.1-flash-lite` khi model null; hiển thị chưa ghi nhận. Không cộng sentinel âm thành total cost; log unknown có nhãn. `item_agent_log.xml` giữ expanded state theo ID.
@@ -591,4 +593,4 @@ So sánh với năm ảnh gốc ở content viewport tương đương; bỏ khá
 - [ ] Tài liệu route/mapping/test cập nhật; không file cũ mất consumer, không dead menu/ID hoặc chức năng mất entry.
 - [ ] Người dùng test bản debug và cho phép bước push/PR khi đến giai đoạn đó; main không bị chỉnh trực tiếp.
 
-**Theo dõi thực thi:** xem [tiến độ mới nhất](../UI_REDESIGN_PROGRESS.md), [checkpoint lịch sử](UI_UX_REDESIGN_CHECKPOINT.md) và bộ ảnh trong artifacts/redesign/.
+**Theo dõi thực thi:** xem [tiến độ mới nhất](UI_REDESIGN_PROGRESS.md), [checkpoint lịch sử](UI_UX_REDESIGN_CHECKPOINT.md) và bộ ảnh trong artifacts/redesign/.

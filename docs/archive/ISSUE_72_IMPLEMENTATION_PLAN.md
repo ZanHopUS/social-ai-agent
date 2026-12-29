@@ -1,3 +1,5 @@
+> **Tài liệu lịch sử:** nội dung và kết quả dưới đây thuộc thời điểm ghi nhận; không thay thế [hướng dẫn hiện tại](../DEVELOPMENT.md) hoặc kết quả kiểm thử mới.
+
 # Kế hoạch triển khai issue #72
 
 Ngày lập 10/12/2026. Nguồn yêu cầu là [issue #72](https://github.com/kikimeomeo/social-ai-agent-nhom4/issues/72), đang mở và assign cho `ZanHopUS`.
