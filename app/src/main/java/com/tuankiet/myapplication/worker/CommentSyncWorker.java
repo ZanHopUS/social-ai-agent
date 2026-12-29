@@ -18,29 +18,18 @@ import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
 import com.tuankiet.myapplication.R;
-import com.tuankiet.myapplication.agent.AIAgentOrchestrator;
-import com.tuankiet.myapplication.agent.CommentSafetyPolicy;
-import com.tuankiet.myapplication.data.DatabaseHelper;
 import com.tuankiet.myapplication.data.SecurePreferenceManager;
-import com.tuankiet.myapplication.model.CommentItem;
-import com.tuankiet.myapplication.model.Post;
-import com.tuankiet.myapplication.model.SocialPlatform;
 import com.tuankiet.myapplication.util.NetworkUtils;
-import com.tuankiet.myapplication.util.NotificationHelper;
 import com.tuankiet.myapplication.util.RealSocialPublisher;
 
-import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * WorkManager Worker đồng bộ bình luận cho Hộp thư tương tác (Inbox - F6):
  * - Hỗ trợ đồng bộ ngầm định kỳ mỗi 15 phút (PeriodicWorkRequest).
  * - Hỗ trợ kích hoạt đồng bộ tức thì khi người dùng kéo để làm mới (Pull-to-refresh).
- * - Đồng bộ thật từ Facebook Page Graph API & Meta Threads API khi có Token,
- *   hoặc mô phỏng thực tế (có qua đầy đủ pipeline AI phân loại 5 nhóm & kiểm soát an toàn) trong chế độ Demo.
+ * - Đồng bộ Facebook Page và Threads khi có token; không tự tạo bình luận mẫu.
  */
 public class CommentSyncWorker extends Worker {
 
@@ -57,8 +46,6 @@ public class CommentSyncWorker extends Worker {
     public static final String KEY_AUTO_REPLIED_COUNT = "auto_replied_count";
     public static final String KEY_BLOCKED_COUNT = "blocked_count";
     public static final String KEY_STATUS_MESSAGE = "status_message";
-
-    private static final AtomicInteger demoScenarioCounter = new AtomicInteger(0);
 
     public CommentSyncWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
@@ -117,7 +104,7 @@ public class CommentSyncWorker extends Worker {
             ));
         }
 
-        // 2. Chế độ Demo (chưa cấu hình Token thật) -> Sinh tương tác Facebook & Threads và chạy qua AI Classifier + Policy thật
+        // No channel credentials: leave the existing inbox unchanged.
         return Result.success();
     }
 
@@ -135,153 +122,6 @@ public class CommentSyncWorker extends Worker {
         } catch (Exception ignored) {
         }
         return base;
-    }
-
-    private Result runDemoSyncWithAiPipeline(Context context,
-                                             SecurePreferenceManager prefs,
-                                             boolean autoReplyEnabled) {
-        DatabaseHelper dbHelper = DatabaseHelper.getInstance(context);
-        List<Post> posts = dbHelper.getAllPosts();
-
-        String postTitle = context.getString(R.string.message_5_ai_trends_shaping_2026);
-        Post picked = null;
-        if (!posts.isEmpty()) {
-            picked = posts.get(Math.abs(demoScenarioCounter.get()) % posts.size());
-            if (picked.getTopic() != null && !picked.getTopic().trim().isEmpty()) {
-                postTitle = picked.getTopic();
-            }
-        }
-
-        // Xoay vòng đa dạng kịch bản Facebook & Threads phủ đủ 5 nhóm + PII + AI chưa chắc chắn
-        // Tránh chèn trùng bình luận mẫu đã tồn tại trong SQLite
-        List<CommentItem> existingComments = dbHelper.getAllComments();
-        SocialPlatform platform = SocialPlatform.FACEBOOK;
-        String author = null;
-        String content = null;
-        for (int attempt = 0; attempt < 6; attempt++) {
-            int idx = Math.abs(demoScenarioCounter.getAndIncrement()) % 6;
-            SocialPlatform candPlatform;
-            String candAuthor;
-            String candContent;
-            switch (idx) {
-                case 0: // PRAISE (Facebook) -> Đủ điều kiện tự động trả lời khi bật chế độ
-                    candPlatform = SocialPlatform.FACEBOOK;
-                    candAuthor = context.getString(R.string.f6_demo_author_praise);
-                    candContent = context.getString(R.string.f6_demo_comment_praise);
-                    break;
-                case 1: // QUESTION FAQ (Threads) -> Đủ điều kiện tự động trả lời khi bật chế độ
-                    candPlatform = SocialPlatform.THREADS;
-                    candAuthor = context.getString(R.string.f6_demo_author_faq);
-                    candContent = context.getString(R.string.f6_demo_comment_faq);
-                    break;
-                case 2: // SUGGESTION (Facebook) -> KHÔNG tự động trả lời (chỉ gợi ý cho người duyệt)
-                    candPlatform = SocialPlatform.FACEBOOK;
-                    candAuthor = context.getString(R.string.f6_demo_author_suggestion);
-                    candContent = context.getString(R.string.f6_demo_comment_suggestion);
-                    break;
-                case 3: // NEGATIVE (Threads) -> TUYỆT ĐỐI CHẶN tự động trả lời
-                    candPlatform = SocialPlatform.THREADS;
-                    candAuthor = context.getString(R.string.f6_demo_author_negative);
-                    candContent = context.getString(R.string.f6_demo_comment_negative);
-                    break;
-                case 4: // PII (Facebook) -> TUYỆT ĐỐI CHẶN tự động trả lời vì chứa SĐT/Email
-                    candPlatform = SocialPlatform.FACEBOOK;
-                    candAuthor = context.getString(R.string.f6_demo_author_pii);
-                    candContent = context.getString(R.string.f6_demo_comment_pii);
-                    break;
-                default: // SPAM (Threads) -> TUYỆT ĐỐI CHẶN tự động trả lời
-                    candPlatform = SocialPlatform.THREADS;
-                    candAuthor = context.getString(R.string.f6_demo_author_spam);
-                    candContent = context.getString(R.string.f6_demo_comment_spam);
-                    break;
-            }
-            boolean duplicate = false;
-            for (CommentItem existing : existingComments) {
-                boolean sameContent = existing.getContent() != null && existing.getContent().equals(candContent);
-                boolean sameDemoAuthor = existing.getAuthorName() != null
-                        && existing.getPlatform() == candPlatform
-                        && existing.getAuthorName().equalsIgnoreCase(candAuthor);
-                if (sameContent || sameDemoAuthor) {
-                    duplicate = true;
-                    break;
-                }
-            }
-            if (!duplicate) {
-                platform = candPlatform;
-                author = candAuthor;
-                content = candContent;
-                break;
-            }
-        }
-        if (author == null || content == null) {
-            prefs.setLastCommentSyncTime(System.currentTimeMillis());
-            return Result.success(buildOutputData(
-                    0, 0, 0,
-                    context.getString(R.string.f6_sync_no_new_comments)
-            ));
-        }
-
-        String postContent = "";
-        if (picked != null) {
-            String resolved = DatabaseHelper.selectPostContentForContext(
-                    postTitle,
-                    platform,
-                    picked.getContentFacebook(),
-                    picked.getContentThreads(),
-                    picked.getContentLinkedIn()
-            );
-            if (resolved != null) {
-                postContent = resolved;
-            }
-        }
-
-        AIAgentOrchestrator orchestrator = new AIAgentOrchestrator(context);
-        CommentSafetyPolicy.CommentAnalysis analysis = orchestrator.analyzeCommentSync(
-                platform, postTitle, postContent, author, content
-        );
-
-        CommentItem incoming = new CommentItem();
-        incoming.setPlatform(platform);
-        incoming.setPostTitle(postTitle);
-        incoming.setPostContent(postContent);
-        incoming.setAuthorName(author);
-        String cleanAuthor = author.replace("@", "").trim();
-        incoming.setAuthorInitial(cleanAuthor.isEmpty() ? "?" : cleanAuthor.substring(0, 1).toUpperCase(Locale.ROOT));
-        incoming.setContent(content);
-        incoming.setTimeAgo(context.getString(R.string.message_just_now));
-        CommentSafetyPolicy.applyAnalysisToComment(incoming, analysis);
-
-        CommentSafetyPolicy.AutoReplyDecision decision = CommentSafetyPolicy.evaluateAutoReply(context, incoming);
-        int autoRepliedCount = 0;
-        int blockedCount = 0;
-
-        if (autoReplyEnabled && decision.allowed
-                && incoming.getAiSuggestedReply() != null
-                && !incoming.getAiSuggestedReply().trim().isEmpty()) {
-            incoming.setAnswered(true);
-            incoming.setAutoReplied(true);
-            incoming.setReplyText(incoming.getAiSuggestedReply());
-            autoRepliedCount = 1;
-        } else {
-            incoming.setAnswered(false);
-            incoming.setAutoReplied(false);
-            incoming.setReplyText(null);
-            if (!decision.allowed) {
-                blockedCount = 1;
-            }
-        }
-
-        dbHelper.insertComment(incoming);
-        prefs.setLastCommentSyncTime(System.currentTimeMillis());
-        RealSocialPublisher.notifyCommentsUpdated();
-
-        NotificationHelper.showCommentNotification(context, incoming);
-        String statusMessage = context.getString(
-                R.string.comment_sync_summary,
-                1, autoRepliedCount, blockedCount
-        );
-
-        return Result.success(buildOutputData(1, autoRepliedCount, blockedCount, statusMessage));
     }
 
     private static Data buildOutputData(int newCount, int autoRepliedCount, int blockedCount, String message) {
@@ -346,7 +186,7 @@ public class CommentSyncWorker extends Worker {
     /**
      * Lập lịch tự động đồng bộ comment sau một khoảng thời gian (VD: 12 giây sau khi đăng bài).
      */
-    public static void scheduleSimulatedSync(Context context, long delaySeconds) {
+    public static void schedulePostPublishSync(Context context, long delaySeconds) {
         Data input = new Data.Builder()
                 .putString(KEY_TRIGGER_SOURCE, TRIGGER_POST_PUBLISH)
                 .build();

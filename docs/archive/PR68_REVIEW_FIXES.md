@@ -1,3 +1,5 @@
+> **Tài liệu lịch sử:** nội dung và kết quả dưới đây thuộc thời điểm ghi nhận; không thay thế [hướng dẫn hiện tại](../DEVELOPMENT.md) hoặc kết quả kiểm thử mới.
+
 # PR68 review acceptance — 2026-12-07
 
 Branch: `feature/67-free-api-web-images`. Tracking: #67, PR #68.
@@ -12,7 +14,7 @@ Both normal and SSE requests try the selected model first, followed by eligible 
 
 ## 3. Text model catalog
 
-**Subsequent audit:** the catalog below describes the initial review fix. The [model audit](MODEL_CATALOG.md) supersedes it: both 2.5 Flash and restricted legacy 2.5 Flash-Lite are excluded from the app, old caches are cleaned, and Settings retains only the fetched account catalog.
+**Subsequent audit:** the catalog below describes the initial review fix. The [model audit](../MODEL_CATALOG.md) supersedes it: both 2.5 Flash and restricted legacy 2.5 Flash-Lite are excluded from the app, old caches are cleaned, and Settings retains only the fetched account catalog.
 
 Gemini additionally allows 2.5 Flash/Flash-Lite and Gemma 4 31B/26B A4B. Groq adds Qwen 3.8 27B alongside GPT-OSS 20B/120B. Every selection still requires API catalog availability and a successful probe before activation.
 

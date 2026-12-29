@@ -8,7 +8,7 @@ import static org.junit.Assert.*;
 
 public class AccountDefaultsTest {
     @Test public void emptyInstallHasTwoDisconnectedZeroFollowerChannels() {
-        List<SocialAccount> rows = MockDataRepository.withDisconnectedDefaults(Collections.emptyList());
+        List<SocialAccount> rows = SocialRepository.withDisconnectedDefaults(Collections.emptyList());
         assertEquals(2, rows.size());
         assertEquals(SocialPlatform.FACEBOOK, rows.get(0).getPlatform());
         assertEquals(SocialPlatform.THREADS, rows.get(1).getPlatform());
@@ -21,7 +21,7 @@ public class AccountDefaultsTest {
     @Test public void existingAccountsArePreservedWithoutDuplicatePlatformsOrMutation() {
         SocialAccount saved = new SocialAccount("real", SocialPlatform.FACEBOOK, "My page", "@page", true, 123, "M", "");
         List<SocialAccount> stored = Collections.singletonList(saved);
-        List<SocialAccount> result = MockDataRepository.withDisconnectedDefaults(stored);
+        List<SocialAccount> result = SocialRepository.withDisconnectedDefaults(stored);
         assertEquals(1, stored.size());
         assertEquals(2, result.size());
         assertSame(saved, result.get(0));

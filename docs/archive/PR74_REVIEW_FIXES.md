@@ -1,3 +1,5 @@
+> **Tài liệu lịch sử:** nội dung và kết quả dưới đây thuộc thời điểm ghi nhận; không thay thế [hướng dẫn hiện tại](../DEVELOPMENT.md) hoặc kết quả kiểm thử mới.
+
 # Sửa review PR #74 — 12/12/2026
 
 Nhánh: `feature/72-weekly-insights-budget-failover`, HEAD trước sửa: `10dc197`.

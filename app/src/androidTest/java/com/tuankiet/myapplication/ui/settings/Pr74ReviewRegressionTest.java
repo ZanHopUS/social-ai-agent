@@ -4,7 +4,6 @@ import android.content.*;
 import android.view.View;
 import android.widget.*;
 import androidx.test.core.app.*;
-import androidx.test.platform.app.InstrumentationRegistry;
 import com.tuankiet.myapplication.MainActivity;
 import com.tuankiet.myapplication.R;
 import com.tuankiet.myapplication.data.*;

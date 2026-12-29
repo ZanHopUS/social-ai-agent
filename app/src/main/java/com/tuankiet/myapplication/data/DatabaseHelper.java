@@ -435,8 +435,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     // --- Posts Operations ---
-    public long insertPost(Post post) {
-        SQLiteDatabase db = getWritableDatabase();
+    private static ContentValues postValues(Post post) {
         ContentValues cv = new ContentValues();
         cv.put("topic", post.getTopic());
         cv.put("tone", post.getTone());
@@ -447,7 +446,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         cv.put("target_fb", post.isTargetFacebook() ? 1 : 0);
         cv.put("target_li", post.isTargetLinkedIn() ? 1 : 0);
         cv.put("target_threads", post.isTargetThreads() ? 1 : 0);
-        cv.put("created_at", post.getCreatedAt());
         cv.put("image_url", post.getImageUrl());
         cv.put("image_prompt", post.getImagePrompt());
         cv.put("image_options", post.getImageOptionsJson());
@@ -469,6 +467,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         cv.put("threads_error", post.getThreadsError());
         cv.put("fb_post_id", post.getFbPostId());
         cv.put("threads_post_id", post.getThreadsPostId());
+        return cv;
+    }
+
+    public long insertPost(Post post) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues cv = postValues(post);
+        cv.put("created_at", post.getCreatedAt());
         long id = db.insert("posts", null, cv);
         if (id > 0 && post.getId() == 0) {
             post.setId(id);
@@ -641,38 +646,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     public void updatePost(Post post) {
         SQLiteDatabase db = getWritableDatabase();
-        ContentValues cv = new ContentValues();
-        cv.put("topic", post.getTopic());
-        cv.put("tone", post.getTone());
-        cv.put("content_fb", post.getContentFacebook());
-        cv.put("content_li", post.getContentLinkedIn());
-        cv.put("content_threads", post.getContentThreads());
-        cv.put("status", post.getStatus());
-        cv.put("target_fb", post.isTargetFacebook() ? 1 : 0);
-        cv.put("target_threads", post.isTargetThreads() ? 1 : 0);
-        cv.put("target_li", post.isTargetLinkedIn() ? 1 : 0);
-        cv.put("image_url", post.getImageUrl());
-        cv.put("image_prompt", post.getImagePrompt());
-        cv.put("image_options", post.getImageOptionsJson());
-        cv.put("image_search_page", post.getImageVariantIndex());
-        cv.put("reach", post.getReachCount());
-        cv.put("likes", post.getLikeCount());
-        cv.put("comments", post.getCommentCount());
-        cv.put("shares", post.getShareCount());
-        cv.put("idempotency_key", post.getIdempotencyKey());
-        cv.put("fb_post_url", post.getFbPostUrl());
-        cv.put("threads_post_url", post.getThreadsPostUrl());
-        cv.put("publish_error", post.getPublishError());
-        cv.put("retry_count", post.getRetryCount());
-        cv.put("published_fb", post.isPublishedFacebook() ? 1 : 0);
-        cv.put("published_threads", post.isPublishedThreads() ? 1 : 0);
-        cv.put("fb_channel_status", post.getFbChannelStatus());
-        cv.put("threads_channel_status", post.getThreadsChannelStatus());
-        cv.put("fb_error", post.getFbError());
-        cv.put("threads_error", post.getThreadsError());
-        cv.put("fb_post_id", post.getFbPostId());
-        cv.put("threads_post_id", post.getThreadsPostId());
-        db.update("posts", cv, "id = ?", new String[]{String.valueOf(post.getId())});
+        db.update("posts", postValues(post), "id = ?", new String[]{String.valueOf(post.getId())});
     }
 
     public interface PostTableGateway {

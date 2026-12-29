@@ -3,7 +3,6 @@ package com.tuankiet.myapplication.agent;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Base64;
 import android.widget.Toast;
 
 import com.google.gson.Gson;
@@ -19,7 +18,6 @@ import com.tuankiet.myapplication.model.LLMConfig;
 import com.tuankiet.myapplication.model.ApiProvider;
 import com.tuankiet.myapplication.model.Post;
 import com.tuankiet.myapplication.model.SocialPlatform;
-import com.tuankiet.myapplication.util.FallbackImageTemplateGenerator;
 import com.tuankiet.myapplication.util.PostIllustrationGenerator;
 import com.tuankiet.myapplication.util.VisualImageService;
 
@@ -248,10 +246,6 @@ public class AIAgentOrchestrator {
     // Google Gemini API Endpoint & Model Constants (Issue #5)
     public static final String PRIMARY_GEMINI_MODEL = "gemini-3.1-flash-lite";
     private static final String GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models/";
-    private static final String[] GEMINI_IMAGE_MODELS = {
-            "gemini-2.5-flash-image",
-            "gemini-2.0-flash-exp-image-generation"
-    };
 
     public static final String SYSTEM_PROMPT_VISUAL_AGENT =
             "You are a Creative Visual Director AI for social media illustrations (Facebook Page 16:9 and Meta Threads 1:1). " +
@@ -1504,133 +1498,6 @@ public class AIAgentOrchestrator {
             if(Thread.currentThread().isInterrupted())throw new InterruptedException();
             return "";
         }
-    }
-
-    private static class ImageApiResult {
-        final byte[] imageBytes;
-        final String modelName;
-
-        ImageApiResult(byte[] imageBytes, String modelName) {
-            this.imageBytes = imageBytes;
-            this.modelName = modelName;
-        }
-    }
-
-    private ImageApiResult callGeminiImageApi(String apiKey, String imagePrompt, SocialPlatform platform) {
-        String cleanKey = apiKey != null ? apiKey.trim().replace("\"", "").replace("'", "") : "";
-        if (cleanKey.isEmpty()) return null;
-        String ratioHint = (platform == SocialPlatform.THREADS)
-                ? "square 1:1 composition"
-                : "widescreen 16:9 horizontal cover composition";
-
-        for (String model : GEMINI_IMAGE_MODELS) {
-            try {
-                String url = GEMINI_BASE_URL + model + ":generateContent";
-                JsonObject root = new JsonObject();
-                JsonArray contents = new JsonArray();
-                JsonObject item = new JsonObject();
-                item.addProperty("role", "user");
-                JsonArray parts = new JsonArray();
-                JsonObject textObj = new JsonObject();
-                textObj.addProperty("text", "Generate a clean social media illustration (" + ratioHint + ") without text overlays: " + imagePrompt);
-                parts.add(textObj);
-                item.add("parts", parts);
-                contents.add(item);
-                root.add("contents", contents);
-
-                JsonObject genConfig = new JsonObject();
-                JsonArray modalities = new JsonArray();
-                modalities.add("TEXT");
-                modalities.add("IMAGE");
-                genConfig.add("responseModalities", modalities);
-                root.add("generationConfig", genConfig);
-
-                Request req = new Request.Builder()
-                        .url(url)
-                        .header("x-goog-api-key", cleanKey)
-                        .post(RequestBody.create(root.toString(), JSON_MEDIA))
-                        .build();
-
-                try (Response resp = httpClient.newCall(req).execute()) {
-                    if (resp.isSuccessful() && resp.body() != null) {
-                        String json = resp.body().string();
-                        JsonObject parsed = JsonParser.parseString(json).getAsJsonObject();
-                        if (parsed.has("candidates") && parsed.getAsJsonArray("candidates").size() > 0) {
-                            JsonObject contentObj = parsed.getAsJsonArray("candidates")
-                                    .get(0).getAsJsonObject()
-                                    .getAsJsonObject("content");
-                            if (contentObj != null && contentObj.has("parts")) {
-                                JsonArray respParts = contentObj.getAsJsonArray("parts");
-                                for (JsonElement el : respParts) {
-                                    JsonObject partObj = el.getAsJsonObject();
-                                    JsonObject inlineData = partObj.has("inlineData")
-                                            ? partObj.getAsJsonObject("inlineData")
-                                            : (partObj.has("inline_data") ? partObj.getAsJsonObject("inline_data") : null);
-                                    if (inlineData != null && inlineData.has("data")) {
-                                        String b64 = inlineData.get("data").getAsString();
-                                        byte[] bytes = Base64.decode(b64, Base64.DEFAULT);
-                                        if (bytes != null && bytes.length > 128) {
-                                            return new ImageApiResult(bytes, model);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            } catch (Exception ignored) {
-                // Try next image model or fall back to template renderer
-            }
-        }
-        return null;
-    }
-
-    private ImageApiResult callOpenAiImageApi(String apiKey, String imagePrompt, SocialPlatform platform) {
-        String cleanKey = apiKey != null ? apiKey.trim().replace("\"", "").replace("'", "") : "";
-        if (cleanKey.isEmpty()) return null;
-
-        String[] models = {"gpt-image-1", "dall-e-3"};
-        boolean isThreads = (platform == SocialPlatform.THREADS);
-
-        for (String model : models) {
-            try {
-                JsonObject root = new JsonObject();
-                root.addProperty("model", model);
-                root.addProperty("prompt", imagePrompt);
-                root.addProperty("n", 1);
-                String targetSize = isThreads
-                        ? "1024x1024"
-                        : ("gpt-image-1".equals(model) ? "1536x1024" : "1792x1024");
-                root.addProperty("size", targetSize);
-                if (!"gpt-image-1".equals(model)) {
-                    root.addProperty("response_format", "b64_json");
-                }
-
-                Request req = new Request.Builder()
-                        .url("https://api.openai.com/v1/images/generations")
-                        .header("Authorization", "Bearer " + cleanKey)
-                        .post(RequestBody.create(root.toString(), JSON_MEDIA))
-                        .build();
-
-                try (Response resp = httpClient.newCall(req).execute()) {
-                    if (resp.isSuccessful() && resp.body() != null) {
-                        JsonObject parsed = JsonParser.parseString(resp.body().string()).getAsJsonObject();
-                        if (parsed.has("data") && parsed.getAsJsonArray("data").size() > 0) {
-                            JsonObject first = parsed.getAsJsonArray("data").get(0).getAsJsonObject();
-                            if (first.has("b64_json") && !first.get("b64_json").isJsonNull()) {
-                                byte[] bytes = Base64.decode(first.get("b64_json").getAsString(), Base64.DEFAULT);
-                                if (bytes != null && bytes.length > 128) {
-                                    return new ImageApiResult(bytes, model);
-                                }
-                            }
-                        }
-                    }
-                }
-            } catch (Exception ignored) {
-                // Try next model or fall back cleanly
-            }
-        }
-        return null;
     }
 
     // --- AI COMMENT CLASSIFICATION (5 CATEGORIES) + CONTEXTUAL REPLY + SAFETY CHECK (F6) ---

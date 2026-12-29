@@ -1,6 +1,9 @@
 package com.tuankiet.myapplication.data;
 
 import android.content.Context;
+import android.content.ContextWrapper;
+import android.database.DatabaseErrorHandler;
+import android.database.sqlite.SQLiteDatabase;
 
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -24,11 +27,36 @@ public class DatabaseHelperPostQueueTest {
 
     private DatabaseHelper dbHelper;
     private Context context;
+    private String databaseName;
 
     @Before
     public void setUp() {
         context = ApplicationProvider.getApplicationContext();
-        dbHelper = DatabaseHelper.getInstance(context);
+        databaseName = "post-queue-test-" + UUID.randomUUID() + ".db";
+        Context isolated = new ContextWrapper(context) {
+            @Override
+            public java.io.File getDatabasePath(String name) {
+                return context.getDatabasePath(databaseName);
+            }
+
+            @Override
+            public SQLiteDatabase openOrCreateDatabase(String name, int mode, SQLiteDatabase.CursorFactory factory) {
+                return context.openOrCreateDatabase(databaseName, mode, factory);
+            }
+
+            @Override
+            public SQLiteDatabase openOrCreateDatabase(String name, int mode, SQLiteDatabase.CursorFactory factory,
+                                                       DatabaseErrorHandler errorHandler) {
+                return context.openOrCreateDatabase(databaseName, mode, factory, errorHandler);
+            }
+        };
+        dbHelper = new DatabaseHelper(isolated);
+    }
+
+    @After
+    public void tearDown() {
+        dbHelper.close();
+        context.deleteDatabase(databaseName);
     }
 
     @Test

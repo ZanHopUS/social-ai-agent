@@ -15,7 +15,7 @@ import com.google.android.material.button.MaterialButton;
 import com.tuankiet.myapplication.R;
 import com.tuankiet.myapplication.model.Post;
 import com.tuankiet.myapplication.model.SocialPlatform;
-import com.tuankiet.myapplication.repository.MockDataRepository;
+import com.tuankiet.myapplication.repository.SocialRepository;
 import com.tuankiet.myapplication.ui.preview.PreviewDialogFragment;
 import java.util.ArrayList;
 import java.util.List;
@@ -83,7 +83,7 @@ public class PostsFragment extends DialogFragment {
 
     private void refresh() {
         List<Post> shown = new ArrayList<>();
-        for (Post post : MockDataRepository.getInstance(requireContext()).getPosts()) {
+        for (Post post : SocialRepository.getInstance(requireContext()).getPosts()) {
             boolean match = filter == 0 || filter == 1 && Post.STATUS_DRAFT.equals(post.getStatus())
                     || filter == 2 && (Post.STATUS_PENDING.equals(post.getStatus()) || Post.STATUS_PUBLISHING.equals(post.getStatus()))
                     || filter == 3 && Post.STATUS_FAILED.equals(post.getStatus());
@@ -124,7 +124,7 @@ public class PostsFragment extends DialogFragment {
     private void attachPreviewActions(PreviewDialogFragment preview) {
     preview.setOnPreviewActionListener(new PreviewDialogFragment.OnPreviewActionListener() {
         @Override public void onPostUpdated(Post updated) {
-            MockDataRepository.getInstance(requireContext()).updatePost(updated);
+            SocialRepository.getInstance(requireContext()).updatePost(updated);
             refresh();
         }
         @Override public void onPostDeleted(Post deleted) {

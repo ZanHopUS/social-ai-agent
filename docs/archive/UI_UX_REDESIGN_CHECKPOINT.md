@@ -1,3 +1,5 @@
+> **Tài liệu lịch sử:** nội dung và kết quả dưới đây thuộc thời điểm ghi nhận; không thay thế [hướng dẫn hiện tại](../DEVELOPMENT.md) hoặc kết quả kiểm thử mới.
+
 # Checkpoint triển khai UI/UX
 
 Nhánh `refactor/socialai-ui-ux-redesign`, nền main `6daab40`.
@@ -37,4 +39,4 @@ Người dùng đã phê duyệt toàn bộ master plan và cho phép triển kh
 
 ## Checkpoint mới nhất
 
-Các ghi chú “đang cần” phía trên là lịch sử của vòng trước. Đọc [UI_REDESIGN_PROGRESS.md](../UI_REDESIGN_PROGRESS.md) để tiếp tục đúng trạng thái hiện tại. Reply sheet, Home filter, Demo route và navigation đã bổ sung. Build/lint đạt, 32 regression test cùng 4 journey test mở rộng pass. Bộ ảnh hiện có 115 screenshot cùng manifest tại artifacts/redesign.
+Các ghi chú “đang cần” phía trên là lịch sử của vòng trước. Đọc [UI_REDESIGN_PROGRESS.md](UI_REDESIGN_PROGRESS.md) để tiếp tục đúng trạng thái hiện tại. Reply sheet, Home filter, Demo route và navigation đã bổ sung. Build/lint đạt, 32 regression test cùng 4 journey test mở rộng pass. Bộ ảnh hiện có 115 screenshot cùng manifest tại artifacts/redesign.

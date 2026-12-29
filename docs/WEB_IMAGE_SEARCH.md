@@ -1,7 +1,6 @@
 # On-device web image search
 
-Branch: `feature/67-free-api-web-images`.
-Tracking issue: https://github.com/kikimeomeo/social-ai-agent-nhom4/issues/67
+Implementation notes for the current image-search workflow. Historical review notes and acceptance evidence are in [archive](archive/README.md).
 
 ## User flow
 

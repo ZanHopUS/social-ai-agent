@@ -25,7 +25,7 @@ import com.tuankiet.myapplication.databinding.FragmentCreatePostBinding;
 import com.tuankiet.myapplication.model.Post;
 import com.tuankiet.myapplication.model.SocialAccount;
 import com.tuankiet.myapplication.model.SocialPlatform;
-import com.tuankiet.myapplication.repository.MockDataRepository;
+import com.tuankiet.myapplication.repository.SocialRepository;
 import com.tuankiet.myapplication.ui.preview.PreviewDialogFragment;
 import com.tuankiet.myapplication.util.PostIllustrationGenerator;
 
@@ -102,7 +102,7 @@ public class CreatePostFragment extends Fragment {
                                 draft.setTargetThreads(binding.cbThreads.isChecked());
                                 draft.setStatus(Post.STATUS_DRAFT);
                                 draft.setUserApproved(false);
-                                MockDataRepository.getInstance(requireContext()).updatePost(draft);
+                                SocialRepository.getInstance(requireContext()).updatePost(draft);
                             }
                             ((MainActivity) requireActivity()).navigateToTab(R.id.nav_home);
                         }).show();
@@ -127,7 +127,7 @@ public class CreatePostFragment extends Fragment {
                                 !Post.STATUS_HANDED_OFF.equals(currentPost.getStatus())) {
                             currentPost.setStatus(Post.STATUS_DRAFT);
                             currentPost.setUserApproved(false);
-                            MockDataRepository.getInstance(requireContext()).updatePost(currentPost);
+                            SocialRepository.getInstance(requireContext()).updatePost(currentPost);
                         }
                         resetFormAfterPublish();
                     }).show();
@@ -201,7 +201,7 @@ public class CreatePostFragment extends Fragment {
                     if (!isAdded() || currentPost == null) return;
                     currentPost.setStatus(Post.STATUS_DRAFT);
                     currentPost.setUserApproved(false);
-                    MockDataRepository.getInstance(requireContext()).updatePost(currentPost);
+                    SocialRepository.getInstance(requireContext()).updatePost(currentPost);
                     Toast.makeText(getContext(), getString(R.string.message_offline_draft_saved), Toast.LENGTH_SHORT).show();
                     resetFormAfterPublish();
                 },
@@ -754,7 +754,7 @@ public class CreatePostFragment extends Fragment {
             if (currentPost != null) {
                 currentPost.setStatus(Post.STATUS_DRAFT);
                 currentPost.setUserApproved(false);
-                MockDataRepository.getInstance(requireContext()).updatePost(currentPost);
+                SocialRepository.getInstance(requireContext()).updatePost(currentPost);
                 new AlertDialog.Builder(requireContext()).setMessage(R.string.message_offline_draft_saved)
                         .setPositiveButton(R.string.fix_new_post, (dialog, which) -> resetFormAfterPublish())
                         .setNegativeButton(R.string.fix_continue_editing, null).show();
@@ -788,7 +788,7 @@ public class CreatePostFragment extends Fragment {
     private void markPostHandedOff() {
         if (currentPost == null || getContext() == null) return;
         currentPost.setStatus(Post.STATUS_HANDED_OFF);
-        MockDataRepository.getInstance(requireContext()).updatePost(currentPost);
+        SocialRepository.getInstance(requireContext()).updatePost(currentPost);
     }
 
     private SocialPlatform getActiveReviewPlatform() {
@@ -1226,7 +1226,7 @@ public class CreatePostFragment extends Fragment {
                             if (updatedPost == null) updatedPost = currentPost;
 
                             if (workInfo.getState() == androidx.work.WorkInfo.State.SUCCEEDED) {
-                                com.tuankiet.myapplication.worker.CommentSyncWorker.scheduleSimulatedSync(requireContext(), 12);
+                                com.tuankiet.myapplication.worker.CommentSyncWorker.schedulePostPublishSync(requireContext(), 12);
                                 showPublishSuccessBottomSheet(updatedPost);
                             } else {
                                 String errorMsg = workInfo.getOutputData().getString(com.tuankiet.myapplication.worker.PostPublisherWorker.OUTPUT_ERROR_MESSAGE);
@@ -1372,7 +1372,7 @@ public class CreatePostFragment extends Fragment {
                 return (h.startsWith("@") ? h : "@" + h) + " (Threads)";
             }
         }
-        for (SocialAccount acc : MockDataRepository.getInstance(requireContext()).getAccounts()) {
+        for (SocialAccount acc : SocialRepository.getInstance(requireContext()).getAccounts()) {
             if (acc.getPlatform() == platform) {
                 if (platform == SocialPlatform.THREADS && acc.getHandle() != null && !acc.getHandle().trim().isEmpty()) {
                     String h = acc.getHandle().trim();

@@ -1,7 +1,6 @@
 package com.tuankiet.myapplication.ui.home;
 
 import android.content.Intent;
-import android.graphics.Color;
 import android.net.Uri;
 import android.text.format.DateUtils;
 import android.view.LayoutInflater;

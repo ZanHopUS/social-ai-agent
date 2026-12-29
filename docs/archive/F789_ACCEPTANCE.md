@@ -1,3 +1,5 @@
+> **Tài liệu lịch sử:** nội dung và kết quả dưới đây thuộc thời điểm ghi nhận; không thay thế [hướng dẫn hiện tại](../DEVELOPMENT.md) hoặc kết quả kiểm thử mới.
+
 # Nghiệm thu phần bắt buộc F7 / F8 / F9
 
 Nhánh đích: `feature/67-free-api-web-images` (PR68). Ngày 07/12/2026, người dùng yêu cầu kiểm tra lại, nghiệm thu và push mã nguồn; giữ nguyên nội dung và bình luận PR.

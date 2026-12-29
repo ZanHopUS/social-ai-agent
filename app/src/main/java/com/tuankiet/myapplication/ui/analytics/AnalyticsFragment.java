@@ -19,7 +19,7 @@ import com.tuankiet.myapplication.data.DatabaseHelper;
 import com.tuankiet.myapplication.data.SecurePreferenceManager;
 import com.tuankiet.myapplication.databinding.FragmentAnalyticsBinding;
 import com.tuankiet.myapplication.model.AnalyticsData;
-import com.tuankiet.myapplication.repository.MockDataRepository;
+import com.tuankiet.myapplication.repository.SocialRepository;
 import com.tuankiet.myapplication.util.NetworkUtils;
 import com.tuankiet.myapplication.util.RealSocialPublisher;
 
@@ -29,7 +29,7 @@ import java.util.Locale;
 public class AnalyticsFragment extends Fragment {
 
     private FragmentAnalyticsBinding binding;
-    private MockDataRepository repository;
+    private SocialRepository repository;
     private boolean syncInProgress;
     private final java.util.concurrent.ExecutorService reportExecutor = java.util.concurrent.Executors.newSingleThreadExecutor();
     private com.tuankiet.myapplication.util.WeeklyInsightsGenerator reportGenerator;
@@ -48,7 +48,7 @@ public class AnalyticsFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        repository = MockDataRepository.getInstance(requireContext());
+        repository = SocialRepository.getInstance(requireContext());
         reportGenerator = new com.tuankiet.myapplication.util.WeeklyInsightsGenerator(requireContext());
         binding.btnWeeklyInsights.setOnClickListener(v -> loadWeeklyReport(true));
 

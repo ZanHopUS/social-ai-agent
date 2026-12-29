@@ -18,7 +18,7 @@ import androidx.lifecycle.Lifecycle;
 import com.tuankiet.myapplication.data.OAuthManager;
 import com.tuankiet.myapplication.databinding.ActivityMainBinding;
 import com.tuankiet.myapplication.model.SocialPlatform;
-import com.tuankiet.myapplication.repository.MockDataRepository;
+import com.tuankiet.myapplication.repository.SocialRepository;
 import com.tuankiet.myapplication.ui.analytics.AnalyticsFragment;
 import com.tuankiet.myapplication.ui.create.CreatePostFragment;
 import com.tuankiet.myapplication.ui.home.HomeFragment;
@@ -84,8 +84,8 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        // Initialize Mock Data Repository on launch
-        MockDataRepository.getInstance(this);
+        // Initialize access to persisted application data.
+        SocialRepository.getInstance(this);
 
         // Khởi tạo kênh thông báo & xin quyền runtime POST_NOTIFICATIONS trên Android 13+ (API 33+)
         com.tuankiet.myapplication.util.NotificationHelper.requestNotificationPermissionIfNeeded(this);
@@ -124,16 +124,7 @@ public class MainActivity extends AppCompatActivity {
 
         com.tuankiet.myapplication.worker.PostPublisherWorker.scheduleOfflinePublisher(this);
         setupBottomNavigation();
-        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
-            @Override public void handleOnBackPressed() {
-                if (activeFragment instanceof CreatePostFragment &&
-                        ((CreatePostFragment) activeFragment).handleBackRequested()) return;
-                if (activeFragment instanceof SettingsFragment &&
-                        ((SettingsFragment) activeFragment).handleBackRequested()) return;
-                if (binding.bottomNavigation.getSelectedItemId() != R.id.nav_home) navigateToTab(R.id.nav_home);
-                else finish();
-            }
-        });
+        setupBackNavigation();
 
         // Default to Home Fragment
         if (savedInstanceState == null) {
@@ -168,44 +159,15 @@ public class MainActivity extends AppCompatActivity {
 
     private void setupBackNavigation() {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-            @Override
-            public void handleOnBackPressed() {
-                String currentTag = getActiveTabTag();
-                int createStep = (createPostFragment != null && createPostFragment.isAdded())
-                        ? createPostFragment.getCurrentStep() : 1;
-                BackAction action = resolveBackAction(currentTag, createStep);
-                switch (action) {
-                    case CONFIRM_CANCEL_AI:
-                        if (createPostFragment != null && createPostFragment.isAdded()) {
-                            createPostFragment.requestCancelAiGeneration();
-                        }
-                        break;
-                    case CONFIRM_LEAVE_REVIEW:
-                        if (createPostFragment != null && createPostFragment.isAdded()) {
-                            createPostFragment.requestLeaveReviewStep();
-                        }
-                        break;
-                    case NAVIGATE_HOME:
-                        navigateToTab(R.id.nav_home);
-                        break;
-                    case EXIT_APP:
-                    default:
-                        setEnabled(false);
-                        getOnBackPressedDispatcher().onBackPressed();
-                        setEnabled(true);
-                        break;
-                }
+            @Override public void handleOnBackPressed() {
+                if (activeFragment instanceof CreatePostFragment &&
+                        ((CreatePostFragment) activeFragment).handleBackRequested()) return;
+                if (activeFragment instanceof SettingsFragment &&
+                        ((SettingsFragment) activeFragment).handleBackRequested()) return;
+                if (binding.bottomNavigation.getSelectedItemId() != R.id.nav_home) navigateToTab(R.id.nav_home);
+                else finish();
             }
         });
-    }
-
-    private String getActiveTabTag() {
-        if (activeFragment == homeFragment) return TAG_HOME;
-        if (activeFragment == createPostFragment) return TAG_CREATE;
-        if (activeFragment == inboxFragment) return TAG_INBOX;
-        if (activeFragment == analyticsFragment) return TAG_ANALYTICS;
-        if (activeFragment == settingsFragment) return TAG_SETTINGS;
-        return TAG_HOME;
     }
 
     @Override
@@ -267,7 +229,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupBottomNavigation() {
-
 
         binding.bottomNavigation.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId();

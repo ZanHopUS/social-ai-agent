@@ -1,6 +1,6 @@
 # AI provider configuration
 
-Supported providers: Google Gemini, Groq, and OpenRouter Free.
+Supported providers in the application: Google Gemini, Groq, and OpenRouter Free. Model eligibility describes the app's routing policy, not a guarantee about an account's plan, quota or current provider availability.
 
 ## Setup
 
@@ -15,11 +15,10 @@ Unsaved key drafts are discarded when switching providers. The old OpenAI config
 
 ## Free-only policy
 
-- Gemini's supported text catalog includes `gemini-3.5-flash-lite` (initial default), `gemini-3.1-flash-lite`, `gemma-4-26b-a4b-it` and `gemma-4-31b-it`. Saved 3.1 selections are retained. `gemini-2.5-flash` was retired on 2026-12-01 and is excluded; `gemini-2.5-flash-lite` is restricted to legacy accounts and is also excluded from this app catalog.
-- Groq's supported text catalog is `openai/gpt-oss-20b`, `openai/gpt-oss-120b` and `qwen/qwen3.8-27b`. The older Llama 3.1/3.3 IDs suggested in review were retired for free/developer usage on 2026-08-16; Qwen 3.8 replaces Qwen 3.6, retired on 2026-09-14. Catalog availability is still checked against the account API.
+- Gemini and Groq use the curated IDs defined in `ApiProvider`; see [MODEL_CATALOG.md](MODEL_CATALOG.md). Saved eligible selections are retained. Availability is checked against the account API before activation.
 - OpenRouter allows `openrouter/free` and `:free` text models with zero reported catalog fees. Refresh checks catalog pricing; requests also include zero prompt/completion/request price ceilings. The free router can choose different actual models across requests.
 - Both old and newly saved caches are filtered and deduplicated; removed IDs are physically discarded from cached lists without changing credentials. OpenRouter caches from older app versions or older than 24 hours fall back to `openrouter/free` until **Check key** refreshes them. After a model refresh, selectors use only the filtered account catalog; reopening Settings does not append unavailable defaults or saved models. Account-specific access is tested before activation. Quota and billing plans can change after a check. A checked free-model catalog is not a statement about account billing; the app does not claim to verify Gemini/Groq account plans.
-- No automatic switch to a paid model or different provider is configured. Gemini tries the preferred model first, then other eligible free models in the cached account catalog (initial defaults if no cache exists). HTTP 404, 429 and transient 5xx errors permit model fallback in both standard and streaming calls; authentication/invalid requests stop immediately. Paid image APIs are disabled. Web image search is independent of the text API configuration and falls back to local templates.
+- Post-generation calls keep their configured provider. Gemini tries the preferred model first, then other eligible models in the cached account catalog (initial defaults if no cache exists). HTTP 404, 429 and selected transient 5xx errors permit model fallback in both standard and streaming calls; authentication/invalid requests stop model fallback. The weekly-report service can fail over to a different verified provider on HTTP 429 or 5xx. Paid image APIs are not part of the active image workflow. Web image search is independent of the text API configuration and falls back to local templates.
 
 Probes request JSON in the prompt without requiring optional structured-output parameters. Plain JSON and fenced JSON are accepted, with a strict boolean `ok: true`. Groq `reasoning_effort: low` is sent only to GPT-OSS models. OpenRouter zero-price routing remains enforced.
 
@@ -27,9 +26,9 @@ Probes request JSON in the prompt without requiring optional structured-output p
 
 Keys use AES-GCM with Android Keystore. Encryption must finish before preferences are changed; an encryption failure aborts the save. New ciphertext uses an `AES2:` marker. Existing AES/XOR configurations can be read for migration but must be rechecked before activation. Secret preferences are excluded from cloud backup and device transfer.
 
-Connection checks are bound to the exact provider, key, and three model selections. Each production LLM HTTP attempt is now recorded independently in the local usage ledger, including connection probes, retries and interrupted streams. GET authentication/model-list requests do not create token records. Day/month/all-time totals sum API-reported tokens; missing usage remains unknown rather than zero. API-reported costs and published-price estimates are displayed separately, with request coverage. Historic preference counters are retained as legacy estimates and excluded from new totals. See [F789_ACCEPTANCE.md](F789_ACCEPTANCE.md) for accounting rules, price sources and acceptance results.
+Connection checks are bound to the exact provider, key, and three model selections. Each production LLM HTTP attempt is now recorded independently in the local usage ledger, including connection probes, retries and interrupted streams. GET authentication/model-list requests do not create token records. Day/month/all-time totals sum API-reported tokens; missing usage remains unknown rather than zero. API-reported costs and published-price estimates are displayed separately, with request coverage. Historic preference counters are retained as legacy estimates and excluded from new totals. See [F789_ACCEPTANCE.md](archive/F789_ACCEPTANCE.md) for accounting rules, price sources and acceptance results.
 
-See [MODEL_CATALOG.md](MODEL_CATALOG.md) for the model audit and recommended choices.
+See [MODEL_CATALOG.md](MODEL_CATALOG.md) for the catalog represented by the source code and its account-filtering rules.
 
 ## Validation
 
